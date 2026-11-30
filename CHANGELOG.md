@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Fix: one Intersight alarm no longer raises two problems.** The three device templates (server, chassis, FI) had two triggers on the alarm summary of the inventory: "Intersight: {ITEM.LASTVALUE1} critical alarm(s)" (HIGH, `last(intersight.alarms.critical)>0`) and "Intersight: {ITEM.LASTVALUE1} warning alarm(s)" (WARNING, `last(intersight.alarms.warning)>0`). Since PR #17, each Intersight alarm also raises its own problem (discovery rule "Intersight alarms"): a critical alarm on a server therefore gave two HIGH problems.
+  - **Template**: these two triggers are removed from the three device templates (6 triggers in all). The per-alarm problems are more precise and follow the Intersight life cycle (closed when the alarm goes to Cleared).
+  - **Items kept**: "Alarms: critical" (`intersight.alarms.critical`) and "Alarms: warning" (`intersight.alarms.warning`) do not change (same key, UUID, type and tags): their history and graphs remain. The items "Alarms (unacknowledged): …" of the parent template never had a trigger.
+  - **On re-import**, the removed triggers are only removed from the hosts if "Delete missing" is ticked for triggers: "Existing elements not present in the import file will be removed. Otherwise, they will not be removed." (Zabbix 7.0 doc, "Import rules"). A change at the template level then propagates to the linked hosts (Zabbix 7.0 doc, "Templates"). Otherwise the old triggers remain and keep raising the duplicate problems.
+  - Test: `tests/alarms.test.js`.
 - **Documentation in English and in French.** No collector or template logic change.
   - **README**: `README.md` is now in English; the French version is in `README-fr.md`. Each starts with a line that links to the other language.
   - **CHANGELOG**: in English only, older entries included.
