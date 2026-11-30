@@ -237,3 +237,40 @@ for (const severity of ['critical', 'warning', 'info']) {
     itemBlock.includes(`        - $.alarms.${severity}\n        error_handler: DISCARD_VALUE\n`) &&
     !itemBlock.includes('error_handler_params'));
 }
+
+// Alarm summary counts of the device templates: items kept, no trigger. Each alarm already raises
+// its own problem (rule "Intersight alarms"): a trigger on the summary would duplicate it.
+// Plain text search, no RegExp built from a string.
+const summaryItems = [
+  { key: 'intersight.alarms.critical', name: "'Alarms: critical'", path: '$.alarm_critical' },
+  { key: 'intersight.alarms.warning', name: "'Alarms: warning'", path: '$.alarm_warning' }
+];
+for (const name of templateNames) {
+  const expressions = (blockOf(name) || '').split('\n').map(line => line.trim())
+    .filter(line => line.startsWith('expression: ') || line.startsWith('recovery_expression: '));
+  check(`${name}: no trigger expression on intersight.alarms.critical or intersight.alarms.warning ` +
+    `(${expressions.length} expressions read)`, expressions.length > 0 &&
+    !expressions.some(line => summaryItems.some(item => line.includes('/' + item.key + ')') ||
+      line.includes('/' + item.key + ',') || line.includes('/' + item.key + '['))));
+}
+// Lines of one item of a template block: from its "    - uuid:" line to the next line indented
+// by less than 6 spaces (next item or next section).
+const itemLines = (block, key) => {
+  const lines = block.split('\n');
+  const keyIndex = lines.indexOf('      key: ' + key);
+  if (keyIndex < 0) return [];
+  let start = keyIndex, end = keyIndex + 1;
+  while (start > 0 && !lines[start].startsWith('    - ')) start--;
+  while (end < lines.length && lines[end].startsWith('      ')) end++;
+  return lines.slice(start, end);
+};
+for (const name of templateNames.filter(templateName => templateName !== 'Cisco Intersight by API')) {
+  for (const item of summaryItems) {
+    const lines = itemLines(blockOf(name) || '', item.key);
+    check(`${name}: item ${item.key} kept (name, dependent on intersight.raw, path, tag), without trigger`,
+      lines.includes('      name: ' + item.name) && lines.includes('      type: DEPENDENT') &&
+      lines.includes('      value_type: UNSIGNED') && lines.includes('        key: intersight.raw') &&
+      lines.includes('        - ' + item.path) && lines.includes('        value: alarms') &&
+      !lines.includes('      triggers:'));
+  }
+}

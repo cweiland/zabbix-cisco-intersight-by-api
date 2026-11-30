@@ -288,12 +288,12 @@ def child(tpl, cls, label, extra_items):
                           'Check the parent collector item (API errors, push errors, API token).')]
     }]
     items += [
+        # No trigger on these alarm summary counts: each alarm already raises its own problem
+        # (rule "Intersight alarms", PR #17). A trigger here would duplicate it.
         dep(T, 'intersight.raw', 'Alarms: critical', 'intersight.alarms.critical', '$.alarm_critical', 'UNSIGNED',
-            tags=tag('alarms'), triggers=[trig(T, 'ac', 'last(/$T/intersight.alarms.critical)>0',
-                                                'Intersight: {ITEM.LASTVALUE1} critical alarm(s)', 'HIGH')]),
+            tags=tag('alarms')),
         dep(T, 'intersight.raw', 'Alarms: warning', 'intersight.alarms.warning', '$.alarm_warning', 'UNSIGNED',
-            tags=tag('alarms'), triggers=[trig(T, 'aw', 'last(/$T/intersight.alarms.warning)>0',
-                                                'Intersight: {ITEM.LASTVALUE1} warning alarm(s)', 'WARNING')]),
+            tags=tag('alarms')),
         dep(T, 'intersight.raw', 'Model', 'intersight.model', '$.model', 'CHAR', tags=tag('inventory'),
             hb='1d', inv='MODEL', history='7d'),
         dep(T, 'intersight.raw', 'Serial number', 'intersight.serial', '$.serial', 'CHAR', tags=tag('inventory'),

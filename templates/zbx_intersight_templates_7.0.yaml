@@ -57,11 +57,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: server
-      triggers:
-      - uuid: a8f2a072688445b1a2a4589704fc2666
-        expression: last(/Cisco Intersight Server by push/intersight.alarms.critical)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} critical alarm(s)'
-        priority: HIGH
     - uuid: 172a16f53bcd4099a5b94afbcf20847d
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -79,11 +74,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: server
-      triggers:
-      - uuid: 4f836a2112a94421a30f847c689d72cd
-        expression: last(/Cisco Intersight Server by push/intersight.alarms.warning)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} warning alarm(s)'
-        priority: WARNING
     - uuid: 26b793047a7449b5b7891c8a9151c320
       name: Model
       type: DEPENDENT
@@ -1045,11 +1035,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: chassis
-      triggers:
-      - uuid: fa7b9086780b493f8d4a2aef4b81e273
-        expression: last(/Cisco Intersight Chassis by push/intersight.alarms.critical)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} critical alarm(s)'
-        priority: HIGH
     - uuid: 546ed23000444409bf6184c19d0505ce
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -1067,11 +1052,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: chassis
-      triggers:
-      - uuid: 3d01efec7c784a099485e89c07696705
-        expression: last(/Cisco Intersight Chassis by push/intersight.alarms.warning)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} warning alarm(s)'
-        priority: WARNING
     - uuid: 8a0d4424e299462facfb930f5d4d8734
       name: Model
       type: DEPENDENT
@@ -1820,11 +1800,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: fi
-      triggers:
-      - uuid: d68e5c939ea742fab7c434f0e7faa659
-        expression: last(/Cisco Intersight FI by push/intersight.alarms.critical)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} critical alarm(s)'
-        priority: HIGH
     - uuid: 74d041f5ceb64c5cb4863e2cf9c06949
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -1842,11 +1817,6 @@ zabbix_export:
         value: alarms
       - tag: class
         value: fi
-      triggers:
-      - uuid: 4bd832445b76457cb7559af2f7c59cf5
-        expression: last(/Cisco Intersight FI by push/intersight.alarms.warning)>0
-        name: 'Intersight: {ITEM.LASTVALUE1} warning alarm(s)'
-        priority: WARNING
     - uuid: cb3f378b04664d6c9771c684cef914c5
       name: Model
       type: DEPENDENT
