@@ -75,6 +75,13 @@ const runCollector = apiHost => {
 };
 const listed = output => [].concat(output.servers || [], output.chassis || [], output.fis || []);
 const byMoid = (devices, moid) => devices.find(device => device.moid === moid) || {};
+// True when any string value, at any depth (objects and arrays), is exactly equal to expected.
+// Exact comparison on the parsed JSON instead of a substring search on the raw text: CodeQL
+// js/incomplete-url-substring-sanitization flags substring tests on a host name.
+const containsStringEqualTo = (node, expected) =>
+  node === expected ||
+  (node !== null && typeof node === 'object' &&
+    Object.values(node).some(child => containsStringEqualTo(child, expected)));
 
 // --- Run 1: api_host set
 const run = runCollector('appliance1.example.com');
@@ -106,7 +113,7 @@ check('appliance = api_host "appliance1.example.com" in every LLD row',
   allListed.every(device => device.appliance === 'appliance1.example.com'));
 check('appliance is not in the pushed values (intersight.raw does not grow)',
   Object.keys(run.pushedByMoid).every(moid => !('appliance' in run.pushedByMoid[moid])) &&
-  pushedValues.every(entry => !entry.value.includes('appliance1.example.com')));
+  pushedValues.every(entry => !containsStringEqualTo(JSON.parse(entry.value), 'appliance1.example.com')));
 
 // --- Run 2: api_host absent -> default of the script (CONFIG.apiHost)
 const defaultRun = runCollector(undefined);
