@@ -43,6 +43,7 @@
  *  JSON CONTRACT WITH THE TEMPLATES (do not rename these fields without updating the YAML)
  *    Device object (pushed to intersight.raw, and listed in servers / chassis / fis):
  *      moid, name, display, class, model, serial, alarm_critical, alarm_warning,
+ *      (display: visible host name "<class>-<name> [<serial, or Moid>]", buildDisplayName)
  *      power_w, power_max_w, power_source,
  *      temp_max, temp_margin_min, temp_margin_degraded_min,
  *      fan_min, fan_max, fan_margin_min, psu_util_max,
@@ -54,7 +55,8 @@
  *      ports [ {name, role, rx_bps, tx_bps, speed_bps, util, up, errors} ]  (bits per second;
  *            absent if the hw.network request failed), so that the PSU / port LLD discards
  *            the value instead of losing every component; [] if the device has no row,
- *      blades [ {moid, display, model} ]   (chassis only; absent if the server request failed)
+ *      blades [ {moid, display, model} ]   (chassis only; absent if the server request failed;
+ *            display: the blade's own visible host name, as in servers)
  *      alarms [ alarm ]   alarms whose AncestorMoId is this device's Moid (absent if the
  *                         alarm request failed, so that the alarm LLD discards the value);
  *                         pushed only, removed from servers / chassis / fis below
@@ -76,6 +78,8 @@
  *      servers[], chassis[], fis[]   each absent if its inventory request failed ([] if
  *                                    Intersight returned no device), so that the host LLD
  *                                    discards the value instead of losing every host;
+ *                                    each device there also has appliance (api_host, tag
+ *                                    intersight.appliance), set after the push: not pushed;
  *      models [ {class, model, group} ]   absent if any of the three inventory lists failed;
  *      platform_alarms [ alarm ]   alarms on no known device (empty AncestorMoId, e.g.
  *                                  iam.ApiKey, or an ancestor that is not a device read here);
@@ -1376,6 +1380,7 @@ function buildCommonDeviceFields(deviceClass, inventoryObject, telemetryByDevice
     var telemetry = telemetryByDeviceMoid[device.moid];
 
     setIfPresent(device, 'serial', inventoryObject.Serial);
+    device.display = buildDisplayName(device);
     setIfPresent(device, 'alarm_critical', numberOrNull(alarmSummary.Critical));
     setIfPresent(device, 'alarm_warning', numberOrNull(alarmSummary.Warning));
 
@@ -1479,18 +1484,12 @@ function buildDeviceList(inventoryObjects, buildFunction, telemetryByDeviceMoid)
     return devices;
 }
 
-// Zabbix requires unique visible host names. Duplicated device names get their serial
-// number (or Moid) appended: "srv-a [WZP123]".
-function assignUniqueDisplayNames(devices) {
-    var occurrencesByName = {}, index;
-    for (index = 0; index < devices.length; index++) {
-        occurrencesByName[devices[index].name] = (occurrencesByName[devices[index].name] || 0) + 1;
-    }
-    for (index = 0; index < devices.length; index++) {
-        devices[index].display = (occurrencesByName[devices[index].name] > 1)
-            ? devices[index].name + ' [' + (devices[index].serial || devices[index].moid) + ']'
-            : devices[index].name;
-    }
+// Visible host name "<class>-<name> [<serial, or Moid>]", e.g. "chassis-chassis-01 [FOX1234ABCD]".
+// Zabbix 7.0 "Configuring a host", "Visible name": "Enter a unique visible name for the host."
+// The class keeps a server and a chassis of the same name apart; the suffix is always set, so
+// that devices of one class (or of two appliances) do not clash either.
+function buildDisplayName(device) {
+    return device['class'] + '-' + device.name + ' [' + (device.serial || device.moid) + ']';
 }
 
 // True when the server sits in the chassis: EquipmentChassis relationship when the
@@ -1698,9 +1697,6 @@ var serverDevices = buildDeviceList(serverInventory, buildServerDevice, telemetr
 var chassisDevices = buildDeviceList(chassisInventory, buildChassisDevice, telemetryByDeviceMoid);
 var fabricInterconnectDevices = buildDeviceList(fabricInterconnectInventory, buildFabricInterconnectDevice, telemetryByDeviceMoid);
 
-assignUniqueDisplayNames(serverDevices);
-assignUniqueDisplayNames(chassisDevices);
-assignUniqueDisplayNames(fabricInterconnectDevices);
 // Server list failed: no blades list at all, rather than an empty one that the 7.4 nested
 // discovery would read as "every blade is lost".
 if (serverInventory !== null) { attachBladesToChassis(chassisDevices, serverDevices); }
@@ -1715,9 +1711,13 @@ var inventoryComplete = serverInventory !== null && chassisInventory !== null &&
 // --- Push to the discovered hosts
 var pushOutcome = pushDevicesToZabbix(allDevices, collectionTime);
 // servers / chassis / fis below share these objects: the attached alarms belong to the device
-// hosts only, the parent result keeps platform_alarms alone.
+// hosts only, the parent result keeps platform_alarms alone. appliance (macro {#APPLIANCE}, tag
+// intersight.appliance of the host prototypes) is added only now, so it is never pushed.
 var deviceIndex;
-for (deviceIndex = 0; deviceIndex < allDevices.length; deviceIndex++) { delete allDevices[deviceIndex].alarms; }
+for (deviceIndex = 0; deviceIndex < allDevices.length; deviceIndex++) {
+    delete allDevices[deviceIndex].alarms;
+    allDevices[deviceIndex].appliance = CONFIG.apiHost;
+}
 
 // --- Servers listed in the parent "servers" LLD (blades excluded in 7.4 nested mode)
 var serversForDiscovery = [], serverIndex;

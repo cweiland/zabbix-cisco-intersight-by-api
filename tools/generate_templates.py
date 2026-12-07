@@ -666,7 +666,9 @@ def parent(script):
             **HOST_LLD_LIFETIME,
             'lld_macro_paths': [{'lld_macro': '{#MOID}', 'path': '$.moid'},
                                 {'lld_macro': '{#NAME}', 'path': '$.display'},
-                                {'lld_macro': '{#MODEL}', 'path': '$.model'}],
+                                {'lld_macro': '{#MODEL}', 'path': '$.model'},
+                                # Intersight FQDN (api_host); in the LLD rows only, not pushed.
+                                {'lld_macro': '{#APPLIANCE}', 'path': '$.appliance'}],
             # No list (its inventory request failed): discard, so that no host is marked as lost.
             'preprocessing': [{'type': 'JSONPATH', 'parameters': [path], 'error_handler': 'DISCARD_VALUE'}],
             'host_prototypes': [{
@@ -675,7 +677,9 @@ def parent(script):
                 'group_links': [{'group': {'name': 'Intersight/' + cls_group}}],
                 'group_prototypes': [{'name': 'Intersight/' + cls_group + '/{#MODEL}'}],
                 'templates': [{'name': tpl}],
-                'tags': [{'tag': 'intersight.class', 'value': cls}, {'tag': 'intersight.model', 'value': '{#MODEL}'}],
+                # LLD macros are supported in tag values (Zabbix 7.0 "Host prototypes").
+                'tags': [{'tag': 'intersight.class', 'value': cls}, {'tag': 'intersight.model', 'value': '{#MODEL}'},
+                         {'tag': 'intersight.appliance', 'value': '{#APPLIANCE}'}],
             }],
         }
 
