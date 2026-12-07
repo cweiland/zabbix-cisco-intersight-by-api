@@ -25,10 +25,27 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
-      history: 1h
+      history: '0'
       value_type: TEXT
       trends: '0'
-      description: Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP.
+      description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
+      tags:
+      - tag: component
+        value: raw
+      - tag: class
+        value: server
+    - uuid: 07a970bb071341a2a0ddda584edee2ba
+      name: 'Raw data: length'
+      type: DEPENDENT
+      key: intersight.raw.length
+      value_type: UNSIGNED
+      master_item:
+        key: intersight.raw
+      description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - return value.length;
       tags:
       - tag: component
         value: raw
@@ -36,7 +53,7 @@ zabbix_export:
         value: server
       triggers:
       - uuid: b2dfda9c420e4cce811118eddcee1565
-        expression: nodata(/Cisco Intersight Server by push/intersight.raw,{$INTERSIGHT.NODATA})=1
+        expression: nodata(/Cisco Intersight Server by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
         name: 'Intersight: no data pushed for {$INTERSIGHT.NODATA}'
         priority: WARNING
         description: Check the parent collector item (API errors, push errors, API token).
@@ -1003,10 +1020,27 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
-      history: 1h
+      history: '0'
       value_type: TEXT
       trends: '0'
-      description: Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP.
+      description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
+      tags:
+      - tag: component
+        value: raw
+      - tag: class
+        value: chassis
+    - uuid: 957916667e3041728404eec730a892de
+      name: 'Raw data: length'
+      type: DEPENDENT
+      key: intersight.raw.length
+      value_type: UNSIGNED
+      master_item:
+        key: intersight.raw
+      description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - return value.length;
       tags:
       - tag: component
         value: raw
@@ -1014,7 +1048,7 @@ zabbix_export:
         value: chassis
       triggers:
       - uuid: 415d3288b33e4908bb127829d7eb17a1
-        expression: nodata(/Cisco Intersight Chassis by push/intersight.raw,{$INTERSIGHT.NODATA})=1
+        expression: nodata(/Cisco Intersight Chassis by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
         name: 'Intersight: no data pushed for {$INTERSIGHT.NODATA}'
         priority: WARNING
         description: Check the parent collector item (API errors, push errors, API token).
@@ -1768,10 +1802,27 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
-      history: 1h
+      history: '0'
       value_type: TEXT
       trends: '0'
-      description: Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP.
+      description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
+      tags:
+      - tag: component
+        value: raw
+      - tag: class
+        value: fi
+    - uuid: b52aa54dfa0c43148a6056f08afd4c06
+      name: 'Raw data: length'
+      type: DEPENDENT
+      key: intersight.raw.length
+      value_type: UNSIGNED
+      master_item:
+        key: intersight.raw
+      description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - return value.length;
       tags:
       - tag: component
         value: raw
@@ -1779,7 +1830,7 @@ zabbix_export:
         value: fi
       triggers:
       - uuid: febafb6a10c34442875ee2f38f6be5e7
-        expression: nodata(/Cisco Intersight FI by push/intersight.raw,{$INTERSIGHT.NODATA})=1
+        expression: nodata(/Cisco Intersight FI by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
         name: 'Intersight: no data pushed for {$INTERSIGHT.NODATA}'
         priority: WARNING
         description: Check the parent collector item (API errors, push errors, API token).
@@ -4065,13 +4116,6 @@ zabbix_export:
       tags:
       - tag: component
         value: health
-      triggers:
-      - uuid: 27372f44d4b24758bda014c63e2e6c22
-        expression: last(/Cisco Intersight by API/intersight.api.push.max.bytes)>{$INTERSIGHT.RAW.SIZE.WARN} and nodata(/Cisco Intersight by API/intersight.api.push.max.bytes,20m)=0
-        name: 'Intersight: pushed value larger than {$INTERSIGHT.RAW.SIZE.WARN} bytes'
-        priority: WARNING
-        opdata: 'Largest: {ITEM.LASTVALUE1}'
-        description: 'The largest JSON pushed to the Text item intersight.raw (stored in the database) is above {$INTERSIGHT.RAW.SIZE.WARN} bytes, in UTF-8. Zabbix truncates a Text value before storing it: 65536 bytes on MySQL, 65536 characters on PostgreSQL (Zabbix 7.0 manual, "Creating an item", "Text data limits"); a MySQL TEXT column holds 65,535 bytes (MySQL 8.0 manual, "String Data Type Syntax"). A truncated value is no longer valid JSON in the history; the effect on the dependent items has not been tested. The device is in item "API: device of the largest pushed value" (host intersight-<Moid>). When the measurements stop (push disabled, no device), the missing value is discarded and the problem closes after 20 minutes without a measurement (nodata, Zabbix 7.0 manual, "History functions").'
     - uuid: 42dba8db6bbf4a90975ac28123834536
       name: 'API: device of the largest pushed value'
       type: DEPENDENT
@@ -4815,9 +4859,6 @@ zabbix_export:
     - macro: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
       value: 1d
       description: Cleared alarms younger than this are still read, so that their problem closes.
-    - macro: '{$INTERSIGHT.RAW.SIZE.WARN}'
-      value: '50000'
-      description: 'Warning threshold, in UTF-8 bytes, for the largest JSON pushed to intersight.raw. Zabbix truncates a stored Text value to 65536 bytes on MySQL and 65536 characters on PostgreSQL (Zabbix 7.0 manual, "Creating an item", "Text data limits"); a MySQL TEXT column holds 65,535 bytes (MySQL 8.0 manual, "String Data Type Syntax"). A byte count is never below the character count: one threshold covers both databases. Keep it below 65535.'
     - macro: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       value: 1h
       description: 'Servers, chassis, FIs and models no longer reported: discovered hosts and model items disabled after this long. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
