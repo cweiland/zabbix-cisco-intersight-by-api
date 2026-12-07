@@ -43,11 +43,11 @@ La collecte ne change pas : les blades gardent le nom technique `intersight-<Moi
    - Une seule macro par champ, rien d'autre (doc Zabbix 7.0, « User macros supported by location », note 1). Ces deux macros sont définies sur le template « Cisco Intersight Chassis by push » (`1h` et `7d`). Un host châssis n'hérite pas des macros du template parent : gardez les mêmes valeurs que sur « Cisco Intersight by API ». **La suppression doit rester plus longue que la désactivation.**
 2. Dans cette règle, **Host prototypes** > Create :
    - Host name : `intersight-{#BMOID}`
-   - Visible name : `{#BNAME}`
+   - Visible name : `{#BNAME}` (le nom visible de la lame, `server-<nom> [<série>]`, le même que dans la découverte Servers)
    - Templates : `Cisco Intersight Server by push`
    - Groups : `Intersight/Servers`
    - Group prototypes : `Intersight/Servers/{#BMODEL}`
-   - Tags : `intersight.class=server`, `intersight.model={#BMODEL}`, `intersight.chassis={#NAME}` (les macros LLD du parent restent disponibles)
+   - Tags : `intersight.class=server`, `intersight.model={#BMODEL}`, `intersight.chassis={#NAME}`, `intersight.appliance={#APPLIANCE}` (les macros LLD du parent restent disponibles ; `{#NAME}` est le nom visible du châssis, `chassis-<nom> [<série>]` ; `{#APPLIANCE}` est le FQDN d'Intersight, comme sur les hosts des découvertes Servers, Chassis et FI)
    - Inventory : Automatic
 3. **Sur le host « Cisco Intersight »** : passez `{$INTERSIGHT.FLAT.SERVERS}` à `0`. Les blades sortent alors de la LLD Servers.
 4. **Exportez** les 4 templates : c'est votre version 7.4 de référence.

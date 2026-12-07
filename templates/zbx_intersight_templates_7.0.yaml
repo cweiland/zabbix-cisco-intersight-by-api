@@ -3616,6 +3616,7 @@ zabbix_export:
             var telemetry = telemetryByDeviceMoid[device.moid];
 
             setIfPresent(device, 'serial', inventoryObject.Serial);
+            device.display = buildDisplayName(device);
             setIfPresent(device, 'alarm_critical', numberOrNull(alarmSummary.Critical));
             setIfPresent(device, 'alarm_warning', numberOrNull(alarmSummary.Warning));
 
@@ -3701,16 +3702,8 @@ zabbix_export:
             return devices;
         }
 
-        function assignUniqueDisplayNames(devices) {
-            var occurrencesByName = {}, index;
-            for (index = 0; index < devices.length; index++) {
-                occurrencesByName[devices[index].name] = (occurrencesByName[devices[index].name] || 0) + 1;
-            }
-            for (index = 0; index < devices.length; index++) {
-                devices[index].display = (occurrencesByName[devices[index].name] > 1)
-                    ? devices[index].name + ' [' + (devices[index].serial || devices[index].moid) + ']'
-                    : devices[index].name;
-            }
+        function buildDisplayName(device) {
+            return device['class'] + '-' + device.name + ' [' + (device.serial || device.moid) + ']';
         }
 
         function isServerInChassis(server, chassis) {
@@ -3879,9 +3872,6 @@ zabbix_export:
         var chassisDevices = buildDeviceList(chassisInventory, buildChassisDevice, telemetryByDeviceMoid);
         var fabricInterconnectDevices = buildDeviceList(fabricInterconnectInventory, buildFabricInterconnectDevice, telemetryByDeviceMoid);
 
-        assignUniqueDisplayNames(serverDevices);
-        assignUniqueDisplayNames(chassisDevices);
-        assignUniqueDisplayNames(fabricInterconnectDevices);
         if (serverInventory !== null) { attachBladesToChassis(chassisDevices, serverDevices); }
 
         var allDevices = serverDevices.concat(chassisDevices, fabricInterconnectDevices);
@@ -3890,7 +3880,10 @@ zabbix_export:
 
         var pushOutcome = pushDevicesToZabbix(allDevices, collectionTime);
         var deviceIndex;
-        for (deviceIndex = 0; deviceIndex < allDevices.length; deviceIndex++) { delete allDevices[deviceIndex].alarms; }
+        for (deviceIndex = 0; deviceIndex < allDevices.length; deviceIndex++) {
+            delete allDevices[deviceIndex].alarms;
+            allDevices[deviceIndex].appliance = CONFIG.apiHost;
+        }
 
         var serversForDiscovery = [], serverIndex;
         for (serverIndex = 0; serverIndex < serverDevices.length; serverIndex++) {
@@ -4371,6 +4364,8 @@ zabbix_export:
         path: $.display
       - lld_macro: '{#MODEL}'
         path: $.model
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4393,6 +4388,8 @@ zabbix_export:
           value: server
         - tag: intersight.model
           value: '{#MODEL}'
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
     - uuid: 32a48785c23d439ba40838f80d58fd1e
       name: Chassis discovery
       type: DEPENDENT
@@ -4410,6 +4407,8 @@ zabbix_export:
         path: $.display
       - lld_macro: '{#MODEL}'
         path: $.model
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4432,6 +4431,8 @@ zabbix_export:
           value: chassis
         - tag: intersight.model
           value: '{#MODEL}'
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
     - uuid: ee0254996a90453eb2113a35505aaac6
       name: Fabric Interconnects discovery
       type: DEPENDENT
@@ -4449,6 +4450,8 @@ zabbix_export:
         path: $.display
       - lld_macro: '{#MODEL}'
         path: $.model
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4471,6 +4474,8 @@ zabbix_export:
           value: fi
         - tag: intersight.model
           value: '{#MODEL}'
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
     - uuid: af2fb7791674486489fc011a4999f733
       name: Models discovery (aggregates per type)
       type: DEPENDENT

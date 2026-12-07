@@ -46,7 +46,7 @@ python3 tools/check_metrics_against_doc.py <Supported_Metrices.md>
 ```
 
 - `templates/*.yaml` is **generated**: never edit it by hand. CI fails if it is out of sync with `src/collector.js`.
-- **Zabbix limits item scripts to 65,535 characters.** The template embeds a comment-stripped copy of `src/collector.js` (`strip_comments()` in the generator; 62,265 characters with the paging sorted by Moid (truncation reported), `is_blade` from `SourceObjectType` and `power_state` 2 for an unexpected `OperPowerState`, i.e. about 3,270 left: any new function must stay compact). Keep comments in the source. The generator, `tools/validate_template.py` and `tests/embedded_script.test.js` all fail if the limit is exceeded.
+- **Zabbix limits item scripts to 65,535 characters.** The template embeds a comment-stripped copy of `src/collector.js` (`strip_comments()` in the generator; 61,851 characters with the paging sorted by Moid (truncation reported), `is_blade` from `SourceObjectType`, `power_state` 2 for an unexpected `OperPowerState` and the visible names always suffixed (no duplicate count any more), i.e. about 3,680 left: any new function must stay compact). Keep comments in the source. The generator, `tools/validate_template.py` and `tests/embedded_script.test.js` all fail if the limit is exceeded.
 - UUIDs are derived from names (stable across regenerations). Renaming an item key changes its UUID.
 - `src/collector.js` must stay **ES5** (Duktape). No `let`, `const`, arrow functions or template strings. CI checks this.
 - The **JSON contract** between the collector and the templates is documented at the top of `src/collector.js`. Renaming a field requires changing the matching JSONPath in `tools/generate_templates.py`.
@@ -95,6 +95,7 @@ python3 tools/check_metrics_against_doc.py <Supported_Metrices.md>
 
 - **Parent host "Cisco Intersight by API"**: a single Script item (`intersight.collect`, every 5 min) makes ALL Intersight calls. It returns JSON for the LLD rules and pushes one JSON per device with `history.push`.
 - **Discovered hosts** (`intersight-<Moid>`, via host prototypes) only receive data. Their trapper item `intersight.raw` feeds dependent items and dependent LLD (PSUs, ports).
+- Visible name of a discovered host: `<class>-<name> [<serial, or Moid>]`, suffix always set (Zabbix 7.0 "Configuring a host": "Enter a unique visible name for the host."); tag `intersight.appliance` = `{#APPLIANCE}` (api_host), set in the LLD lists after the push, never in `intersight.raw`.
 - Why `history.push`: in Zabbix a dependent item cannot use a master item on another host. Calling the API from every discovered host would multiply API calls and signatures.
 - Groups `Intersight/<Servers|Chassis|FI>/<model>` (group prototypes) drive the per-model aggregates (`last_foreach` with group filters; nested groups are included).
 

@@ -43,11 +43,11 @@ Collection does not change: the blades keep the technical name `intersight-<Moid
    - Only one macro per field, nothing else (Zabbix 7.0 doc, "User macros supported by location", note 1). These two macros are defined on the template "Cisco Intersight Chassis by push" (`1h` and `7d`). A chassis host does not inherit the macros of the parent template: keep the same values as on "Cisco Intersight by API". **Deletion must stay longer than disabling.**
 2. In this rule, **Host prototypes** > Create:
    - Host name: `intersight-{#BMOID}`
-   - Visible name: `{#BNAME}`
+   - Visible name: `{#BNAME}` (the visible name of the blade, `server-<name> [<serial>]`, the same as in the Servers discovery)
    - Templates: `Cisco Intersight Server by push`
    - Groups: `Intersight/Servers`
    - Group prototypes: `Intersight/Servers/{#BMODEL}`
-   - Tags: `intersight.class=server`, `intersight.model={#BMODEL}`, `intersight.chassis={#NAME}` (the LLD macros of the parent remain available)
+   - Tags: `intersight.class=server`, `intersight.model={#BMODEL}`, `intersight.chassis={#NAME}`, `intersight.appliance={#APPLIANCE}` (the LLD macros of the parent remain available; `{#NAME}` is the visible name of the chassis, `chassis-<name> [<serial>]`; `{#APPLIANCE}` is the Intersight FQDN, as on the hosts of the Servers, Chassis and FI discovery)
    - Inventory: Automatic
 3. **On the host "Cisco Intersight"**: set `{$INTERSIGHT.FLAT.SERVERS}` to `0`. The blades then leave the Servers LLD.
 4. **Export** the 4 templates: this is your reference 7.4 version.
