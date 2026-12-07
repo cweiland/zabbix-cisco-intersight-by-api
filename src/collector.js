@@ -69,8 +69,7 @@
  *    Returned document:
  *      ts, api {calls, errors[], duration_s, sign_s, max_push_bytes, max_push_moid},
  *        max_push_bytes  UTF-8 size in bytes of the largest value sent to intersight.raw
- *                        (Zabbix truncates a stored Text value: 65536 bytes on MySQL,
- *                        65536 characters on PostgreSQL, Zabbix 7.0 "Creating an item");
+ *                        (information only: intersight.raw keeps no history);
  *        max_push_moid   Moid of the device of that value;
  *        both absent when the push is disabled or there is no device,
  *      counts {servers, chassis, fi}   each absent if its inventory request failed,
@@ -1585,8 +1584,8 @@ function attachAlarmsToDevices(alarmObjects, devices) {
 //  "intersight-<Moid>". Values for hosts not yet discovered are rejected: this is
 //  expected during the first run after a new device appears.
 
-// Size in bytes of a string once encoded in UTF-8: Zabbix stores item values in UTF-8, and
-// MySQL limits TEXT columns in bytes. Two forms of a character above U+FFFF are counted as
+// Size in bytes of a string once encoded in UTF-8.
+// Two forms of a character above U+FFFF are counted as
 // 4 bytes: a UTF-16 surrogate pair (standard ECMAScript, e.g. a pair of JSON \u escapes)
 // and a single code point above 0xFFFF (Duktape 2.7.0, bundled with Zabbix 7.0, keeps a 4-byte
 // UTF-8 sequence read from an HTTP body as one character, and charCodeAt() returns its full

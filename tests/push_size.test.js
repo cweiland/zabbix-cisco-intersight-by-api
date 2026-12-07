@@ -1,9 +1,8 @@
 // Size of the largest value pushed to intersight.raw (api.max_push_bytes / api.max_push_moid).
-// intersight.raw is a stored Text item. Zabbix 7.0 manual, "Creating an item", "Text data limits":
-// a Text value is truncated before being stored, to 65536 bytes on MySQL and 65536 characters on
-// PostgreSQL; a MySQL TEXT column holds 65,535 bytes (MySQL 8.0 "String Data Type Syntax").
-// The collector measures each pushed JSON in UTF-8 bytes; the parent template warns above
-// {$INTERSIGHT.RAW.SIZE.WARN}. Fixture devices only (fictitious Moids and names).
+// The collector measures each pushed JSON in UTF-8 bytes; the parent template keeps it in two
+// items, for information only: no trigger and no {$INTERSIGHT.RAW.SIZE.WARN} macro any more
+// (intersight.raw keeps no history, see tests/raw_no_history.test.js).
+// Fixture devices only (fictitious Moids and names).
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const ecKey = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 global.sha256 = text => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
@@ -143,7 +142,7 @@ check('push disabled and no device: max_push_bytes and max_push_moid absent',
 
 check(`every Intersight request signature verifies (${verified.length} requests)`, verified.length > 0 && verified.every(Boolean));
 
-// --- Parent template: items, trigger and macro
+// --- Parent template: items, no trigger, no macro
 const yaml = fs.readFileSync(path.join(__dirname, '..', 'templates', 'zbx_intersight_templates_7.0.yaml'), 'utf8');
 const between = (startText, endText) => {
   const start = yaml.indexOf(startText);
@@ -157,18 +156,13 @@ check('item intersight.api.push.max.bytes: dependent on intersight.collect, UNSI
   sizeItem.includes('value_type: UNSIGNED') && sizeItem.includes('key: intersight.collect') &&
   sizeItem.includes('units: B\n') && sizeItem.includes('- $.api.max_push_bytes\n') &&
   sizeItem.includes('error_handler: DISCARD_VALUE'));
-// nodata(): a missing value is discarded, so without it the problem would stay open forever
-// once the measurements stop (push disabled, no device). Whole expression, in this order.
-check('trigger WARNING: last(...max.bytes) > {$INTERSIGHT.RAW.SIZE.WARN} and nodata(...max.bytes,20m)=0, description cites the MySQL limit and its source',
-  sizeItem.includes('expression: last(/Cisco Intersight by API/intersight.api.push.max.bytes)>{$INTERSIGHT.RAW.SIZE.WARN}' +
-    ' and nodata(/Cisco Intersight by API/intersight.api.push.max.bytes,20m)=0\n') &&
-  sizeItem.includes('priority: WARNING') && sizeItem.includes('65,535 bytes') &&
-  sizeItem.includes('MySQL 8.0 manual, "String Data Type Syntax"') && sizeItem.includes('"Text data limits"') &&
-  sizeItem.includes('closes after 20 minutes without a measurement') && sizeItem.includes('"History functions"'));
+check('item intersight.api.push.max.bytes: no trigger',
+  sizeItem.length > 0 && !sizeItem.includes('triggers:'));
+check('no trigger expression reads intersight.api.push.max.bytes anywhere in the YAML',
+  !yaml.includes('/intersight.api.push.max.bytes)') && !yaml.includes('/intersight.api.push.max.bytes,'));
 check('item intersight.api.push.max.moid: dependent, CHAR, $.api.max_push_moid, DISCARD_VALUE',
   moidItem.includes('type: DEPENDENT') && moidItem.includes('key: intersight.api.push.max.moid\n') &&
   moidItem.includes('value_type: CHAR') && moidItem.includes('- $.api.max_push_moid\n') &&
   moidItem.includes('error_handler: DISCARD_VALUE'));
-const macroBlock = between("macro: '{$INTERSIGHT.RAW.SIZE.WARN}'", '- macro:');
-check('macro {$INTERSIGHT.RAW.SIZE.WARN} = 50000, below the 65,535-byte MySQL limit, description cites it',
-  macroBlock.includes("value: '50000'") && macroBlock.includes('65,535 bytes') && macroBlock.includes('MySQL'));
+check('macro {$INTERSIGHT.RAW.SIZE.WARN} removed from the YAML',
+  !yaml.includes('{$INTERSIGHT.RAW.SIZE.WARN}'));
