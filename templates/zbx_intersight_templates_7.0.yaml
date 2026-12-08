@@ -30,10 +30,10 @@ zabbix_export:
       trends: '0'
       description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: server
+      - tag: component
+        value: raw
     - uuid: 07a970bb071341a2a0ddda584edee2ba
       name: 'Raw data: length'
       type: DEPENDENT
@@ -47,10 +47,10 @@ zabbix_export:
         parameters:
         - return value.length;
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: server
+      - tag: component
+        value: raw
       triggers:
       - uuid: b2dfda9c420e4cce811118eddcee1565
         expression: nodata(/Cisco Intersight Server by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
@@ -70,10 +70,10 @@ zabbix_export:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: server
+      - tag: component
+        value: alarms
     - uuid: 172a16f53bcd4099a5b94afbcf20847d
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -87,10 +87,10 @@ zabbix_export:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: server
+      - tag: component
+        value: alarms
     - uuid: 26b793047a7449b5b7891c8a9151c320
       name: Model
       type: DEPENDENT
@@ -110,10 +110,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: server
+      - tag: component
+        value: inventory
     - uuid: 09ccc6ddc6a14f7d909056e1250eb278
       name: Serial number
       type: DEPENDENT
@@ -133,10 +133,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: server
+      - tag: component
+        value: inventory
     - uuid: 8820b48154d541278c06c163dbfa3cac
       name: 'Power: average'
       type: DEPENDENT
@@ -151,10 +151,10 @@ zabbix_export:
         - $.power_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: server
+      - tag: component
+        value: power
     - uuid: 89133279299a4c87a8aad0f597587b5d
       name: 'Power: peak'
       type: DEPENDENT
@@ -169,10 +169,10 @@ zabbix_export:
         - $.power_max_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: server
+      - tag: component
+        value: power
     - uuid: 91d532ab428b4488986bd13fba5dd396
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
@@ -187,10 +187,10 @@ zabbix_export:
         - $.temp_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: server
+      - tag: component
+        value: thermal
     - uuid: d2a779b847874f85b756c5b9e6e90299
       name: 'Fans: lowest speed'
       type: DEPENDENT
@@ -205,10 +205,10 @@ zabbix_export:
         - $.fan_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: server
+      - tag: component
+        value: fans
     - uuid: 2bf45221c3104748bdf1b8ce44d5cfdd
       name: 'Fans: highest speed'
       type: DEPENDENT
@@ -223,10 +223,10 @@ zabbix_export:
         - $.fan_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: server
+      - tag: component
+        value: fans
     - uuid: 9cc2e148c5584c628697dc92d61b343d
       name: 'PSU: highest utilization'
       type: DEPENDENT
@@ -241,10 +241,10 @@ zabbix_export:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: psu
       - tag: class
         value: server
+      - tag: component
+        value: psu
     - uuid: 5df84c16461d47bfa27e17cfcad81fd0
       name: 'Network: errors in window'
       type: DEPENDENT
@@ -258,10 +258,10 @@ zabbix_export:
         - $.net_errors
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: network
       - tag: class
         value: server
+      - tag: component
+        value: network
     - uuid: e36bb0d506d14100b55cd9bc26c774e4
       name: 'Energy: last 24h'
       type: CALCULATED
@@ -271,10 +271,10 @@ zabbix_export:
       params: avg(//intersight.power,24h)*24
       units: Wh
       tags:
-      - tag: component
-        value: energy
       - tag: class
         value: server
+      - tag: component
+        value: energy
     - uuid: d735186042e34f9f8a443249e7fec037
       name: 'Memory: correctable ECC errors in window'
       type: DEPENDENT
@@ -288,10 +288,10 @@ zabbix_export:
         - $.mem_ecc_correctable
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: memory
       - tag: class
         value: server
+      - tag: component
+        value: memory
       triggers:
       - uuid: f72b9a7da49a4577baae8b454c4ad7e0
         expression: min(/Cisco Intersight Server by push/intersight.mem.ecc.correctable,#3)>{$INTERSIGHT.ECC.CORRECTABLE.WARN}
@@ -311,10 +311,10 @@ zabbix_export:
         - $.mem_ecc_uncorrectable
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: memory
       - tag: class
         value: server
+      - tag: component
+        value: memory
       triggers:
       - uuid: c652645a5bb44d1585f015a755ce5bc5
         expression: last(/Cisco Intersight Server by push/intersight.mem.ecc.uncorrectable)>0
@@ -340,10 +340,10 @@ zabbix_export:
         parameters:
         - 1h
       tags:
-      - tag: component
-        value: memory
       - tag: class
         value: server
+      - tag: component
+        value: memory
     - uuid: f09a4ba6007d414b91c5417d478bd70d
       name: 'CPU: utilization'
       type: DEPENDENT
@@ -358,10 +358,10 @@ zabbix_export:
         - $.cpu_util
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: cpu
       - tag: class
         value: server
+      - tag: component
+        value: cpu
       triggers:
       - uuid: 36239e0d76374587962d14e7b7cc8db1
         expression: min(/Cisco Intersight Server by push/intersight.cpu.util,30m)>{$INTERSIGHT.CPU.UTIL.WARN}
@@ -381,10 +381,10 @@ zabbix_export:
         - $.cpu_util_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: cpu
       - tag: class
         value: server
+      - tag: component
+        value: cpu
     - uuid: 141c4dca70a849ccb7af5489046fdd81
       name: 'Temperature: smallest margin to critical'
       type: DEPENDENT
@@ -399,10 +399,10 @@ zabbix_export:
         - $.temp_margin_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: server
+      - tag: component
+        value: thermal
       triggers:
       - uuid: a34f90fb7da94a37ac8b4fcfc40c4735
         expression: max(/Cisco Intersight Server by push/intersight.temp.margin,15m)<{$INTERSIGHT.TEMP.MARGIN.WARN}
@@ -423,10 +423,10 @@ zabbix_export:
         - $.temp_margin_degraded_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: server
+      - tag: component
+        value: thermal
       triggers:
       - uuid: 14df77b796664762bb2f38042f2df0ce
         expression: max(/Cisco Intersight Server by push/intersight.temp.margin.degraded,15m)<0
@@ -447,10 +447,10 @@ zabbix_export:
         - $.fan_margin_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: server
+      - tag: component
+        value: fans
       triggers:
       - uuid: 12ac256129cf4282bdc5edfa97346462
         expression: max(/Cisco Intersight Server by push/intersight.fan.margin,15m)<0
@@ -476,10 +476,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: server
+      - tag: component
+        value: inventory
       triggers:
       - uuid: a86d9fb2efad49b6aa4000808fd9e6bd
         expression: change(/Cisco Intersight Server by push/intersight.firmware)=1
@@ -505,10 +505,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: server
+      - tag: component
+        value: inventory
     - uuid: 2bab154794ca431f80897f6c9c318629
       name: Power state
       type: DEPENDENT
@@ -524,10 +524,10 @@ zabbix_export:
         - $.power_state
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: server
+      - tag: component
+        value: power
       triggers:
       - uuid: f5666ec3a8d24b53b8ae8658ca8e4663
         expression: last(/Cisco Intersight Server by push/intersight.power.state)=0
@@ -645,10 +645,10 @@ zabbix_export:
           operator: NOT_MATCHES_REGEX
           formulaid: C
       lld_macro_paths:
-      - lld_macro: '{#PORT}'
-        path: $.name
       - lld_macro: '{#PORT_ROLE}'
         path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -796,12 +796,12 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#ALARM.CODE}'
+        path: $.code
       - lld_macro: '{#ALARM.ID}'
         path: $.id
       - lld_macro: '{#ALARM.NAME}'
         path: $.name
-      - lld_macro: '{#ALARM.CODE}'
-        path: $.code
       - lld_macro: '{#ALARM.TARGET}'
         path: $.target
       preprocessing:
@@ -828,10 +828,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: b6ba1bb2bb49468685633fb0e6d12397
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
         type: DEPENDENT
@@ -850,10 +850,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 65271ab044064a19a4b60d3362f2cb5f
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
         type: DEPENDENT
@@ -872,10 +872,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       trigger_prototypes:
       - uuid: 0b3bce055265455e8d780ba942ceac21
         expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
@@ -884,10 +884,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 23081ae8634041ad93c971d3f4d48dcd
         expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -895,10 +895,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 778dfc04e73547dd9abf1ab363349a3d
         expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -906,40 +906,46 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
     tags:
     - tag: class
       value: hardware
     - tag: target
       value: cisco-intersight
     macros:
-    - macro: '{$INTERSIGHT.NODATA}'
-      value: 20m
-      description: No pushed data for this long raises a warning.
-    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
-      value: '10'
-      description: Warn when a sensor is this close (°C) to its critical threshold.
-    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
-      value: '0'
-      description: Port errors per telemetry window above this value raise a warning.
-    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
-      value: '90'
-      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
+      value: 7d
+      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      value: 1d
+      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.ALARM.NODATA}'
+      value: 2h
+      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
     - macro: '{$INTERSIGHT.CPU.UTIL.WARN}'
       value: '90'
       description: CPU utilization threshold (%).
-    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
-      value: '90'
-      description: Memory utilization threshold (%), Fabric Interconnects.
     - macro: '{$INTERSIGHT.ECC.CORRECTABLE.WARN}'
       value: '0'
       description: Correctable ECC errors per window, sustained 3 runs.
-    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
-      value: '80'
-      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      value: 7d
+      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      value: 1h
+      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
+      value: '90'
+      description: Memory utilization threshold (%), Fabric Interconnects.
+    - macro: '{$INTERSIGHT.NODATA}'
+      value: 20m
+      description: No pushed data for this long raises a warning.
+    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
+      value: '0'
+      description: Port errors per telemetry window above this value raise a warning.
     - macro: '{$INTERSIGHT.PORT.MATCHES}'
       value: .*
       description: Regex of ports to discover.
@@ -949,21 +955,15 @@ zabbix_export:
     - macro: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
       value: ^(unconfigured|vethernet|vfc|vnic|vhba)$
       description: 'Regex of port roles (hw.network.port.role) to ignore. Default: unconfigured and virtual interfaces, as excluded by the intersight-grafana dashboards.'
-    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      value: 1h
-      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      value: 7d
-      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
-    - macro: '{$INTERSIGHT.ALARM.NODATA}'
-      value: 2h
-      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
-    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
-      value: 1d
-      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
-      value: 7d
-      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
+      value: '90'
+      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
+      value: '80'
+      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
+      value: '10'
+      description: Warn when a sensor is this close (°C) to its critical threshold.
     valuemaps:
     - uuid: 1b3b9acb37b44c5c96c7cb10f88550b1
       name: Power state
@@ -1025,10 +1025,10 @@ zabbix_export:
       trends: '0'
       description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: chassis
+      - tag: component
+        value: raw
     - uuid: 957916667e3041728404eec730a892de
       name: 'Raw data: length'
       type: DEPENDENT
@@ -1042,10 +1042,10 @@ zabbix_export:
         parameters:
         - return value.length;
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: chassis
+      - tag: component
+        value: raw
       triggers:
       - uuid: 415d3288b33e4908bb127829d7eb17a1
         expression: nodata(/Cisco Intersight Chassis by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
@@ -1065,10 +1065,10 @@ zabbix_export:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: chassis
+      - tag: component
+        value: alarms
     - uuid: 546ed23000444409bf6184c19d0505ce
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -1082,10 +1082,10 @@ zabbix_export:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: chassis
+      - tag: component
+        value: alarms
     - uuid: 8a0d4424e299462facfb930f5d4d8734
       name: Model
       type: DEPENDENT
@@ -1105,10 +1105,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: chassis
+      - tag: component
+        value: inventory
     - uuid: e72bb427df0048b5856d5cb857582a08
       name: Serial number
       type: DEPENDENT
@@ -1128,10 +1128,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: chassis
+      - tag: component
+        value: inventory
     - uuid: 9a89d3b771d94960ae55283e2dc02fbd
       name: 'Power: average'
       type: DEPENDENT
@@ -1146,10 +1146,10 @@ zabbix_export:
         - $.power_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: chassis
+      - tag: component
+        value: power
     - uuid: 5c31e77631ba457986415d767e1150d6
       name: 'Power: peak'
       type: DEPENDENT
@@ -1164,10 +1164,10 @@ zabbix_export:
         - $.power_max_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: chassis
+      - tag: component
+        value: power
     - uuid: 066d02df253d4c1995f483dcc35641c8
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
@@ -1182,10 +1182,10 @@ zabbix_export:
         - $.temp_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: chassis
+      - tag: component
+        value: thermal
     - uuid: 8b005851c10b4633b91c5678a7ac6558
       name: 'Fans: lowest speed'
       type: DEPENDENT
@@ -1200,10 +1200,10 @@ zabbix_export:
         - $.fan_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: chassis
+      - tag: component
+        value: fans
     - uuid: 20f8bc357b4b462e84785c90fc9a2d25
       name: 'Fans: highest speed'
       type: DEPENDENT
@@ -1218,10 +1218,10 @@ zabbix_export:
         - $.fan_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: chassis
+      - tag: component
+        value: fans
     - uuid: 8dc4e6df5d954daea6c4b06ddb291954
       name: 'PSU: highest utilization'
       type: DEPENDENT
@@ -1236,10 +1236,10 @@ zabbix_export:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: psu
       - tag: class
         value: chassis
+      - tag: component
+        value: psu
     - uuid: ad323a03a3484774bc0eff305614f546
       name: 'Network: errors in window'
       type: DEPENDENT
@@ -1253,10 +1253,10 @@ zabbix_export:
         - $.net_errors
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: network
       - tag: class
         value: chassis
+      - tag: component
+        value: network
     - uuid: 7be5deade72a4e36b4b8020a1b72ebdc
       name: 'Energy: last 24h'
       type: CALCULATED
@@ -1266,10 +1266,10 @@ zabbix_export:
       params: avg(//intersight.power,24h)*24
       units: Wh
       tags:
-      - tag: component
-        value: energy
       - tag: class
         value: chassis
+      - tag: component
+        value: energy
     - uuid: b24e2bfbd0454015bf1d753692b4800f
       name: 'Fans: smallest margin to lower critical speed'
       type: DEPENDENT
@@ -1284,10 +1284,10 @@ zabbix_export:
         - $.fan_margin_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: chassis
+      - tag: component
+        value: fans
       triggers:
       - uuid: 0ee0a3b522264472a3ad64894b624682
         expression: max(/Cisco Intersight Chassis by push/intersight.fan.margin,15m)<0
@@ -1312,10 +1312,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: health
       - tag: class
         value: chassis
+      - tag: component
+        value: health
     discovery_rules:
     - uuid: d418930c966944df9ebf2adcdcb3b7cc
       name: PSU discovery
@@ -1421,10 +1421,10 @@ zabbix_export:
           operator: NOT_MATCHES_REGEX
           formulaid: C
       lld_macro_paths:
-      - lld_macro: '{#PORT}'
-        path: $.name
       - lld_macro: '{#PORT_ROLE}'
         path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -1572,12 +1572,12 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#ALARM.CODE}'
+        path: $.code
       - lld_macro: '{#ALARM.ID}'
         path: $.id
       - lld_macro: '{#ALARM.NAME}'
         path: $.name
-      - lld_macro: '{#ALARM.CODE}'
-        path: $.code
       - lld_macro: '{#ALARM.TARGET}'
         path: $.target
       preprocessing:
@@ -1604,10 +1604,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: bbd1b8d963754d0a82f54ce94fe09043
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
         type: DEPENDENT
@@ -1626,10 +1626,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 3ad02bcebcd44e26b996e26dbbf57e15
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
         type: DEPENDENT
@@ -1648,10 +1648,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       trigger_prototypes:
       - uuid: d6abcdb05d784871aeda0bbfffe09138
         expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
@@ -1660,10 +1660,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: a5bdc495d87647d7a4f065d141809c69
         expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -1671,10 +1671,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 87dd954342a74bd39f1975a8734ad75f
         expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -1682,40 +1682,52 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
     tags:
     - tag: class
       value: hardware
     - tag: target
       value: cisco-intersight
     macros:
-    - macro: '{$INTERSIGHT.NODATA}'
-      value: 20m
-      description: No pushed data for this long raises a warning.
-    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
-      value: '10'
-      description: Warn when a sensor is this close (°C) to its critical threshold.
-    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
-      value: '0'
-      description: Port errors per telemetry window above this value raise a warning.
-    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
-      value: '90'
-      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
+      value: 7d
+      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      value: 1d
+      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.ALARM.NODATA}'
+      value: 2h
+      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
     - macro: '{$INTERSIGHT.CPU.UTIL.WARN}'
       value: '90'
       description: CPU utilization threshold (%).
-    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
-      value: '90'
-      description: Memory utilization threshold (%), Fabric Interconnects.
     - macro: '{$INTERSIGHT.ECC.CORRECTABLE.WARN}'
       value: '0'
       description: Correctable ECC errors per window, sustained 3 runs.
-    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
-      value: '80'
-      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.HOST.LOST.DELETE}'
+      value: 7d
+      description: 'Zabbix 7.4 nested blade discovery (docs/UPGRADE_7.4.md): blade hosts no longer reported deleted after this long (history lost). Keep the same value as on the template "Cisco Intersight by API": a chassis host does not inherit the macros of the parent template. Must be longer than {$INTERSIGHT.HOST.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.HOST.LOST.DISABLE}'
+      value: 1h
+      description: 'Zabbix 7.4 nested blade discovery (docs/UPGRADE_7.4.md): blade hosts no longer reported disabled after this long. Keep the same value as on the template "Cisco Intersight by API": a chassis host does not inherit the macros of the parent template. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      value: 7d
+      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      value: 1h
+      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
+      value: '90'
+      description: Memory utilization threshold (%), Fabric Interconnects.
+    - macro: '{$INTERSIGHT.NODATA}'
+      value: 20m
+      description: No pushed data for this long raises a warning.
+    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
+      value: '0'
+      description: Port errors per telemetry window above this value raise a warning.
     - macro: '{$INTERSIGHT.PORT.MATCHES}'
       value: .*
       description: Regex of ports to discover.
@@ -1725,27 +1737,15 @@ zabbix_export:
     - macro: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
       value: ^(unconfigured|vethernet|vfc|vnic|vhba)$
       description: 'Regex of port roles (hw.network.port.role) to ignore. Default: unconfigured and virtual interfaces, as excluded by the intersight-grafana dashboards.'
-    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      value: 1h
-      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      value: 7d
-      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
-    - macro: '{$INTERSIGHT.ALARM.NODATA}'
-      value: 2h
-      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
-    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
-      value: 1d
-      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
-      value: 7d
-      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
-    - macro: '{$INTERSIGHT.HOST.LOST.DISABLE}'
-      value: 1h
-      description: 'Zabbix 7.4 nested blade discovery (docs/UPGRADE_7.4.md): blade hosts no longer reported disabled after this long. Keep the same value as on the template "Cisco Intersight by API": a chassis host does not inherit the macros of the parent template. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.HOST.LOST.DELETE}'
-      value: 7d
-      description: 'Zabbix 7.4 nested blade discovery (docs/UPGRADE_7.4.md): blade hosts no longer reported deleted after this long (history lost). Keep the same value as on the template "Cisco Intersight by API": a chassis host does not inherit the macros of the parent template. Must be longer than {$INTERSIGHT.HOST.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
+      value: '90'
+      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
+      value: '80'
+      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
+      value: '10'
+      description: Warn when a sensor is this close (°C) to its critical threshold.
     valuemaps:
     - uuid: 8e519c895f2b4f2484e9cecf27227d6a
       name: Power state
@@ -1807,10 +1807,10 @@ zabbix_export:
       trends: '0'
       description: 'Filled by the parent host "Cisco Intersight by API" through the history.push API method. If Allowed hosts is set, it must include the Zabbix frontend IP. History not stored on purpose: this item only feeds the dependent items and LLD rules (Zabbix 7.0 manual, "History and trends": "If history is set to ''0'', the item will update only dependent items and inventory."). The "no data pushed" trigger is on item "Raw data: length".'
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: fi
+      - tag: component
+        value: raw
     - uuid: b52aa54dfa0c43148a6056f08afd4c06
       name: 'Raw data: length'
       type: DEPENDENT
@@ -1824,10 +1824,10 @@ zabbix_export:
         parameters:
         - return value.length;
       tags:
-      - tag: component
-        value: raw
       - tag: class
         value: fi
+      - tag: component
+        value: raw
       triggers:
       - uuid: febafb6a10c34442875ee2f38f6be5e7
         expression: nodata(/Cisco Intersight FI by push/intersight.raw.length,{$INTERSIGHT.NODATA})=1
@@ -1847,10 +1847,10 @@ zabbix_export:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: fi
+      - tag: component
+        value: alarms
     - uuid: 74d041f5ceb64c5cb4863e2cf9c06949
       name: 'Alarms: warning'
       type: DEPENDENT
@@ -1864,10 +1864,10 @@ zabbix_export:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: alarms
       - tag: class
         value: fi
+      - tag: component
+        value: alarms
     - uuid: cb3f378b04664d6c9771c684cef914c5
       name: Model
       type: DEPENDENT
@@ -1887,10 +1887,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: fi
+      - tag: component
+        value: inventory
     - uuid: 8d15f0763d734b33b7ad13c5ad91bdbf
       name: Serial number
       type: DEPENDENT
@@ -1910,10 +1910,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: fi
+      - tag: component
+        value: inventory
     - uuid: 33a7ce5a984d4872a3d01c38d59b7e0f
       name: 'Power: average'
       type: DEPENDENT
@@ -1928,10 +1928,10 @@ zabbix_export:
         - $.power_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: fi
+      - tag: component
+        value: power
     - uuid: e4df93630e45451e9904ca0607dfae5b
       name: 'Power: peak'
       type: DEPENDENT
@@ -1946,10 +1946,10 @@ zabbix_export:
         - $.power_max_w
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: power
       - tag: class
         value: fi
+      - tag: component
+        value: power
     - uuid: 7b53b71bd5ea4c6d85155368ee4b7450
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
@@ -1964,10 +1964,10 @@ zabbix_export:
         - $.temp_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: fi
+      - tag: component
+        value: thermal
     - uuid: d7a3e867b177456aae89e2c0ae89dcbf
       name: 'Fans: lowest speed'
       type: DEPENDENT
@@ -1982,10 +1982,10 @@ zabbix_export:
         - $.fan_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: fi
+      - tag: component
+        value: fans
     - uuid: 2e646b12a5124e21a5218ac5ce9b6881
       name: 'Fans: highest speed'
       type: DEPENDENT
@@ -2000,10 +2000,10 @@ zabbix_export:
         - $.fan_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: fans
       - tag: class
         value: fi
+      - tag: component
+        value: fans
     - uuid: 8711b8f862e24fc9a29d1f097c7cbfea
       name: 'PSU: highest utilization'
       type: DEPENDENT
@@ -2018,10 +2018,10 @@ zabbix_export:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: psu
       - tag: class
         value: fi
+      - tag: component
+        value: psu
     - uuid: a632102cea954f01b9179fa4475d2996
       name: 'Network: errors in window'
       type: DEPENDENT
@@ -2035,10 +2035,10 @@ zabbix_export:
         - $.net_errors
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: network
       - tag: class
         value: fi
+      - tag: component
+        value: network
     - uuid: 88cfc741fb4c49e4b17247216af0dc02
       name: 'Energy: last 24h'
       type: CALCULATED
@@ -2048,10 +2048,10 @@ zabbix_export:
       params: avg(//intersight.power,24h)*24
       units: Wh
       tags:
-      - tag: component
-        value: energy
       - tag: class
         value: fi
+      - tag: component
+        value: energy
     - uuid: 6721e809ddfb4909af5b881316ee7d15
       name: 'CPU: utilization'
       type: DEPENDENT
@@ -2066,10 +2066,10 @@ zabbix_export:
         - $.cpu_util
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: cpu
       - tag: class
         value: fi
+      - tag: component
+        value: cpu
       triggers:
       - uuid: bafbf5f7f02c407fb36584e9cdca87ca
         expression: min(/Cisco Intersight FI by push/intersight.cpu.util,30m)>{$INTERSIGHT.CPU.UTIL.WARN}
@@ -2089,10 +2089,10 @@ zabbix_export:
         - $.temp_margin_min
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: thermal
       - tag: class
         value: fi
+      - tag: component
+        value: thermal
       triggers:
       - uuid: 6fda1658f65d439eb053cde98cbaa259
         expression: max(/Cisco Intersight FI by push/intersight.temp.margin,15m)<{$INTERSIGHT.TEMP.MARGIN.WARN}
@@ -2113,10 +2113,10 @@ zabbix_export:
         - $.mem_util
         error_handler: DISCARD_VALUE
       tags:
-      - tag: component
-        value: memory
       - tag: class
         value: fi
+      - tag: component
+        value: memory
       triggers:
       - uuid: b37c6b640ca949819bba64675a5900cc
         expression: min(/Cisco Intersight FI by push/intersight.mem.util,30m)>{$INTERSIGHT.MEM.UTIL.WARN}
@@ -2141,10 +2141,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: fi
+      - tag: component
+        value: inventory
       triggers:
       - uuid: 679134eb0eed4291b72015547c4c798b
         expression: change(/Cisco Intersight FI by push/intersight.firmware)=1
@@ -2170,10 +2170,10 @@ zabbix_export:
         parameters:
         - 1d
       tags:
-      - tag: component
-        value: inventory
       - tag: class
         value: fi
+      - tag: component
+        value: inventory
     discovery_rules:
     - uuid: 773e309eb53e4ca18a053328908f0acd
       name: PSU discovery
@@ -2279,10 +2279,10 @@ zabbix_export:
           operator: NOT_MATCHES_REGEX
           formulaid: C
       lld_macro_paths:
-      - lld_macro: '{#PORT}'
-        path: $.name
       - lld_macro: '{#PORT_ROLE}'
         path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -2430,12 +2430,12 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#ALARM.CODE}'
+        path: $.code
       - lld_macro: '{#ALARM.ID}'
         path: $.id
       - lld_macro: '{#ALARM.NAME}'
         path: $.name
-      - lld_macro: '{#ALARM.CODE}'
-        path: $.code
       - lld_macro: '{#ALARM.TARGET}'
         path: $.target
       preprocessing:
@@ -2462,10 +2462,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: f03d517103c44d3f80ebb29be088c168
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
         type: DEPENDENT
@@ -2484,10 +2484,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: dd5ab2475437482f84489625f06ce0f1
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
         type: DEPENDENT
@@ -2506,10 +2506,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       trigger_prototypes:
       - uuid: cff248215e1e4bf1b782ae62789448d4
         expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
@@ -2518,10 +2518,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 2eb91b56a0c341bda987ae361035b470
         expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -2529,10 +2529,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 5dc70c1738fe4b11835f60e39c257a91
         expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -2540,40 +2540,46 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
     tags:
     - tag: class
       value: hardware
     - tag: target
       value: cisco-intersight
     macros:
-    - macro: '{$INTERSIGHT.NODATA}'
-      value: 20m
-      description: No pushed data for this long raises a warning.
-    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
-      value: '10'
-      description: Warn when a sensor is this close (°C) to its critical threshold.
-    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
-      value: '0'
-      description: Port errors per telemetry window above this value raise a warning.
-    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
-      value: '90'
-      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
+      value: 7d
+      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      value: 1d
+      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.ALARM.NODATA}'
+      value: 2h
+      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
     - macro: '{$INTERSIGHT.CPU.UTIL.WARN}'
       value: '90'
       description: CPU utilization threshold (%).
-    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
-      value: '90'
-      description: Memory utilization threshold (%), Fabric Interconnects.
     - macro: '{$INTERSIGHT.ECC.CORRECTABLE.WARN}'
       value: '0'
       description: Correctable ECC errors per window, sustained 3 runs.
-    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
-      value: '80'
-      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      value: 7d
+      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      value: 1h
+      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.MEM.UTIL.WARN}'
+      value: '90'
+      description: Memory utilization threshold (%), Fabric Interconnects.
+    - macro: '{$INTERSIGHT.NODATA}'
+      value: 20m
+      description: No pushed data for this long raises a warning.
+    - macro: '{$INTERSIGHT.PORT.ERRORS.WARN}'
+      value: '0'
+      description: Port errors per telemetry window above this value raise a warning.
     - macro: '{$INTERSIGHT.PORT.MATCHES}'
       value: .*
       description: Regex of ports to discover.
@@ -2583,21 +2589,15 @@ zabbix_export:
     - macro: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
       value: ^(unconfigured|vethernet|vfc|vnic|vhba)$
       description: 'Regex of port roles (hw.network.port.role) to ignore. Default: unconfigured and virtual interfaces, as excluded by the intersight-grafana dashboards.'
-    - macro: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      value: 1h
-      description: 'PSUs and ports no longer reported: items disabled after this long. Must be shorter than {$INTERSIGHT.LLD.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      value: 7d
-      description: 'PSUs and ports no longer reported: items deleted after this long. Must be longer than {$INTERSIGHT.LLD.LOST.DISABLE}.'
-    - macro: '{$INTERSIGHT.ALARM.NODATA}'
-      value: 2h
-      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
-    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
-      value: 1d
-      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
-      value: 7d
-      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.PORT.UTIL.WARN}'
+      value: '90'
+      description: Port bandwidth utilization threshold (%).
+    - macro: '{$INTERSIGHT.PSU.UTIL.WARN}'
+      value: '80'
+      description: PSU utilization threshold (%). Reported by Fabric Interconnects only.
+    - macro: '{$INTERSIGHT.TEMP.MARGIN.WARN}'
+      value: '10'
+      description: Warn when a sensor is this close (°C) to its critical threshold.
     valuemaps:
     - uuid: 8f1d1990301449e391fb98910e95daca
       name: Power state
@@ -3967,36 +3967,36 @@ zabbix_export:
             platform_alarms: (platformAlarms === null || !inventoryComplete) ? undefined : platformAlarms
         });
       parameters:
+      - name: alarm_cleared_window
+        value: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
+      - name: api_host
+        value: '{$INTERSIGHT.API.HOST}'
       - name: auth
         value: '{$INTERSIGHT.AUTH}'
       - name: client_id
         value: '{$INTERSIGHT.CLIENT_ID}'
       - name: client_secret
         value: '{$INTERSIGHT.CLIENT_SECRET}'
-      - name: key_id
-        value: '{$INTERSIGHT.KEY_ID}'
-      - name: private_key
-        value: '{$INTERSIGHT.SECRET}'
-      - name: api_host
-        value: '{$INTERSIGHT.API.HOST}'
-      - name: window
-        value: '{$INTERSIGHT.WINDOW}'
-      - name: datasource
-        value: '{$INTERSIGHT.DATASOURCE}'
-      - name: network_datasource
-        value: '{$INTERSIGHT.DATASOURCE.NETWORK}'
       - name: component_dim
         value: '{$INTERSIGHT.COMPONENT.DIM}'
+      - name: datasource
+        value: '{$INTERSIGHT.DATASOURCE}'
       - name: flat_servers
         value: '{$INTERSIGHT.FLAT.SERVERS}'
+      - name: key_id
+        value: '{$INTERSIGHT.KEY_ID}'
+      - name: network_datasource
+        value: '{$INTERSIGHT.DATASOURCE.NETWORK}'
       - name: percent_scale
         value: '{$INTERSIGHT.PERCENT.SCALE}'
-      - name: alarm_cleared_window
-        value: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
-      - name: zbx_url
-        value: '{$ZABBIX.API.URL}'
+      - name: private_key
+        value: '{$INTERSIGHT.SECRET}'
+      - name: window
+        value: '{$INTERSIGHT.WINDOW}'
       - name: zbx_token
         value: '{$ZABBIX.API.TOKEN}'
+      - name: zbx_url
+        value: '{$ZABBIX.API.URL}'
       description: Inventory + telemetry from Intersight, pushes per-device JSON to discovered hosts. History disabled on purpose (large JSON); use the item Test button to debug.
       tags:
       - tag: component
@@ -4402,14 +4402,14 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
+      - lld_macro: '{#MODEL}'
+        path: $.model
       - lld_macro: '{#MOID}'
         path: $.moid
       - lld_macro: '{#NAME}'
         path: $.display
-      - lld_macro: '{#MODEL}'
-        path: $.model
-      - lld_macro: '{#APPLIANCE}'
-        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4428,12 +4428,12 @@ zabbix_export:
         templates:
         - name: Cisco Intersight Server by push
         tags:
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
         - tag: intersight.class
           value: server
         - tag: intersight.model
           value: '{#MODEL}'
-        - tag: intersight.appliance
-          value: '{#APPLIANCE}'
     - uuid: 32a48785c23d439ba40838f80d58fd1e
       name: Chassis discovery
       type: DEPENDENT
@@ -4445,14 +4445,14 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
+      - lld_macro: '{#MODEL}'
+        path: $.model
       - lld_macro: '{#MOID}'
         path: $.moid
       - lld_macro: '{#NAME}'
         path: $.display
-      - lld_macro: '{#MODEL}'
-        path: $.model
-      - lld_macro: '{#APPLIANCE}'
-        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4471,12 +4471,12 @@ zabbix_export:
         templates:
         - name: Cisco Intersight Chassis by push
         tags:
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
         - tag: intersight.class
           value: chassis
         - tag: intersight.model
           value: '{#MODEL}'
-        - tag: intersight.appliance
-          value: '{#APPLIANCE}'
     - uuid: ee0254996a90453eb2113a35505aaac6
       name: Fabric Interconnects discovery
       type: DEPENDENT
@@ -4488,14 +4488,14 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
+      - lld_macro: '{#MODEL}'
+        path: $.model
       - lld_macro: '{#MOID}'
         path: $.moid
       - lld_macro: '{#NAME}'
         path: $.display
-      - lld_macro: '{#MODEL}'
-        path: $.model
-      - lld_macro: '{#APPLIANCE}'
-        path: $.appliance
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4514,12 +4514,12 @@ zabbix_export:
         templates:
         - name: Cisco Intersight FI by push
         tags:
+        - tag: intersight.appliance
+          value: '{#APPLIANCE}'
         - tag: intersight.class
           value: fi
         - tag: intersight.model
           value: '{#MODEL}'
-        - tag: intersight.appliance
-          value: '{#APPLIANCE}'
     - uuid: af2fb7791674486489fc011a4999f733
       name: Models discovery (aggregates per type)
       type: DEPENDENT
@@ -4533,10 +4533,10 @@ zabbix_export:
       lld_macro_paths:
       - lld_macro: '{#CLASS}'
         path: $.class
-      - lld_macro: '{#MODEL}'
-        path: $.model
       - lld_macro: '{#GROUP}'
         path: $.group
+      - lld_macro: '{#MODEL}'
+        path: $.model
       preprocessing:
       - type: JSONPATH
         parameters:
@@ -4552,10 +4552,10 @@ zabbix_export:
         params: sum(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: a4ff36c66ecf42e9a5142ed7aef29fe4
@@ -4567,10 +4567,10 @@ zabbix_export:
         params: avg(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: be10b95fe5d746258a4dcb6e70b93959
@@ -4582,10 +4582,10 @@ zabbix_export:
         params: min(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: cbba6065e57848149f8b657a18e22842
@@ -4597,10 +4597,10 @@ zabbix_export:
         params: max(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: 9190018d66074570afd42e0137ed4915
@@ -4611,10 +4611,10 @@ zabbix_export:
         value_type: FLOAT
         params: count(last_foreach(/*/intersight.model?[group="{#GROUP}"]))
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: bf1ef1feea364823948eb4e423dbfe7b
@@ -4626,10 +4626,10 @@ zabbix_export:
         params: sum(last_foreach(/*/intersight.energy.24h?[group="{#GROUP}"]))
         units: Wh
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: eb614f5ba7774e238fb868cce73e9401
@@ -4641,10 +4641,10 @@ zabbix_export:
         params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.ENERGY.PRICE}/1000
         units: '!EUR'
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: 073dd7f4e7f04aada842c0eab792bd40
@@ -4656,10 +4656,10 @@ zabbix_export:
         params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.CO2.G.KWH}/1000
         units: g
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
       - uuid: f9db122c1c714f4eb099aabb8a04d01b
@@ -4671,10 +4671,10 @@ zabbix_export:
         params: max(last_foreach(/*/intersight.temp.max?[group="{#GROUP}"]))
         units: °C
         tags:
-        - tag: component
-          value: aggregate
         - tag: class
           value: '{#CLASS}'
+        - tag: component
+          value: aggregate
         - tag: model
           value: '{#MODEL}'
     - uuid: 524e6c40626d4aad8d5cad9d82a69f29
@@ -4688,12 +4688,12 @@ zabbix_export:
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
       lld_macro_paths:
+      - lld_macro: '{#ALARM.CODE}'
+        path: $.code
       - lld_macro: '{#ALARM.ID}'
         path: $.id
       - lld_macro: '{#ALARM.NAME}'
         path: $.name
-      - lld_macro: '{#ALARM.CODE}'
-        path: $.code
       - lld_macro: '{#ALARM.TARGET}'
         path: $.target
       preprocessing:
@@ -4720,10 +4720,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: a1d6ee541df744009ae9bdef2bc6b049
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
         type: DEPENDENT
@@ -4742,10 +4742,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: 320f13c90a524843b955ce2da55972c8
         name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
         type: DEPENDENT
@@ -4764,10 +4764,10 @@ zabbix_export:
           parameters:
           - 1h
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       trigger_prototypes:
       - uuid: d88bbc70264d4e0186c0d9e21bbe59d9
         expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
@@ -4776,10 +4776,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: c85839bcf51f478581bf18cf399b5038
         expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -4787,10 +4787,10 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
       - uuid: a417f95d4b234c2e8694bf7b5861bb57
         expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
         name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
@@ -4798,16 +4798,28 @@ zabbix_export:
         opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
         description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
         tags:
-        - tag: component
-          value: alarm
         - tag: alarm-code
           value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
     tags:
     - tag: class
       value: hardware
     - tag: target
       value: cisco-intersight
     macros:
+    - macro: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
+      value: 1d
+      description: Cleared alarms younger than this are still read, so that their problem closes.
+    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
+      value: 7d
+      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      value: 1d
+      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.ALARM.NODATA}'
+      value: 2h
+      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
     - macro: '{$INTERSIGHT.API.HOST}'
       value: intersight.com
       description: Intersight FQDN (SaaS region or appliance).
@@ -4820,60 +4832,48 @@ zabbix_export:
     - macro: '{$INTERSIGHT.CLIENT_SECRET}'
       description: OAuth2 client secret.
       type: SECRET_TEXT
-    - macro: '{$INTERSIGHT.KEY_ID}'
-      value: ''
-      description: API key ID (hs2019 or rsa).
-    - macro: '{$INTERSIGHT.SECRET}'
-      description: 'Private key (EC for hs2019, RSA for rsa): full PEM with literal \n, or base64 body on one line.'
-      type: SECRET_TEXT
-    - macro: '{$INTERSIGHT.WINDOW}'
-      value: '10'
-      description: 'Telemetry window in minutes. Default for the Advantage tier (collection every minute). Essentials and UMM collect every 10 minutes: set 30.'
+    - macro: '{$INTERSIGHT.CO2.G.KWH}'
+      value: '0'
+      description: Grid carbon intensity in gCO2/kWh. To fill in.
+    - macro: '{$INTERSIGHT.COMPONENT.DIM}'
+      value: name
+      description: 'Druid attribute naming a PSU / sensor / port (Cisco doc: name).'
     - macro: '{$INTERSIGHT.DATASOURCE}'
       value: PhysicalEntities
       description: Druid dataSource of hw.host, hw.temperature, hw.fan, hw.power_supply (Cisco doc).
     - macro: '{$INTERSIGHT.DATASOURCE.NETWORK}'
       value: NetworkInterfaces
       description: Druid dataSource of hw.network (Cisco doc).
-    - macro: '{$INTERSIGHT.COMPONENT.DIM}'
-      value: name
-      description: 'Druid attribute naming a PSU / sensor / port (Cisco doc: name).'
-    - macro: '{$INTERSIGHT.PERCENT.SCALE}'
-      value: '100'
-      description: Multiplier turning raw utilizations into %. Intersight stores them as 0-1 ratios (checked in the raw data), although its doc says "%". Set 1 only if a future version returns 0-100.
-    - macro: '{$INTERSIGHT.FLAT.SERVERS}'
-      value: '1'
-      description: 1 = all servers discovered here. 0 = blades discovered under their chassis (Zabbix 7.4 nested).
-    - macro: '{$ZABBIX.API.URL}'
-      value: https://zabbix.example.com/api_jsonrpc.php
-      description: Zabbix API URL used by history.push.
-    - macro: '{$ZABBIX.API.TOKEN}'
-      description: API token of a dedicated user with read access to Intersight/* groups.
-      type: SECRET_TEXT
     - macro: '{$INTERSIGHT.ENERGY.PRICE}'
       value: '0'
       description: Electricity price per kWh. To fill in.
-    - macro: '{$INTERSIGHT.CO2.G.KWH}'
-      value: '0'
-      description: Grid carbon intensity in gCO2/kWh. To fill in.
-    - macro: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
-      value: 1d
-      description: Cleared alarms younger than this are still read, so that their problem closes.
-    - macro: '{$INTERSIGHT.HOST.LOST.DISABLE}'
-      value: 1h
-      description: 'Servers, chassis, FIs and models no longer reported: discovered hosts and model items disabled after this long. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.FLAT.SERVERS}'
+      value: '1'
+      description: 1 = all servers discovered here. 0 = blades discovered under their chassis (Zabbix 7.4 nested).
     - macro: '{$INTERSIGHT.HOST.LOST.DELETE}'
       value: 7d
       description: 'Servers, chassis, FIs and models no longer reported: discovered hosts and model items deleted after this long (history lost). Must be longer than {$INTERSIGHT.HOST.LOST.DISABLE}.'
-    - macro: '{$INTERSIGHT.ALARM.NODATA}'
-      value: 2h
-      description: An alarm item without value for this long closes its problem (alarm gone from Intersight without Cleared, or collector down). Must stay above the 1h heartbeat of the alarm items.
-    - macro: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
-      value: 1d
-      description: 'Alarms no longer reported by Intersight: items disabled after this long. Must be shorter than {$INTERSIGHT.ALARM.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
-    - macro: '{$INTERSIGHT.ALARM.LOST.DELETE}'
-      value: 7d
-      description: 'Alarms no longer reported by Intersight: items deleted after this long. Must be longer than {$INTERSIGHT.ALARM.LOST.DISABLE}.'
+    - macro: '{$INTERSIGHT.HOST.LOST.DISABLE}'
+      value: 1h
+      description: 'Servers, chassis, FIs and models no longer reported: discovered hosts and model items disabled after this long. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
+    - macro: '{$INTERSIGHT.KEY_ID}'
+      value: ''
+      description: API key ID (hs2019 or rsa).
+    - macro: '{$INTERSIGHT.PERCENT.SCALE}'
+      value: '100'
+      description: Multiplier turning raw utilizations into %. Intersight stores them as 0-1 ratios (checked in the raw data), although its doc says "%". Set 1 only if a future version returns 0-100.
+    - macro: '{$INTERSIGHT.SECRET}'
+      description: 'Private key (EC for hs2019, RSA for rsa): full PEM with literal \n, or base64 body on one line.'
+      type: SECRET_TEXT
+    - macro: '{$INTERSIGHT.WINDOW}'
+      value: '10'
+      description: 'Telemetry window in minutes. Default for the Advantage tier (collection every minute). Essentials and UMM collect every 10 minutes: set 30.'
+    - macro: '{$ZABBIX.API.TOKEN}'
+      description: API token of a dedicated user with read access to Intersight/* groups.
+      type: SECRET_TEXT
+    - macro: '{$ZABBIX.API.URL}'
+      value: https://zabbix.example.com/api_jsonrpc.php
+      description: Zabbix API URL used by history.push.
     valuemaps:
     - uuid: c89088396b8c4b6cb80ad8cd62652a2f
       name: Intersight alarm severity
