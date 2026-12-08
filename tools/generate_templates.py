@@ -8,7 +8,7 @@ Zabbix rejects item scripts longer than 65535 characters (import error
 copy of src/collector.js without its comments: see strip_comments(). The commented
 file stays the source of truth.
 """
-import hashlib, os, yaml
+import functools, hashlib, os, yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -769,6 +769,137 @@ def parent(script):
     }
 
 
+# ------------------------------------------------------------------ Zabbix 7.0 export order
+# The import preview of Zabbix 7.0 compares the export of the existing template with the imported
+# file (ui/include/classes/import/CConfigurationImportcompare.php, branch release/7.0 of
+# zabbix/zabbix). Entities with a UUID are matched by UUID, so their order does not matter. A
+# matched entity is compared with != on PHP arrays (compareArrayByUniqueness): a list without
+# UUID in another order is enough to mark it "Updated". So these lists are written in the order
+# of the export (ui/include/classes/export/CConfigurationExportBuilder.php):
+# - formatTags(): CArrayHelper::sort($tags, ['tag', 'value']);
+# - formatLldMacroPaths(): on lld_macro; formatLldOverrides(): on step;
+# - formatItemParameters(), formatGroups(), formatGroupLinks(), formatGroupPrototypes(): on name;
+# - formatTemplateLinkage(): on the template host (written as name);
+# - formatMacros(): order_macros($macros, 'macro') (ui/include/func.inc.php: natcasesort on the
+#   macro name without '{$' and '}').
+# CArrayHelper::sort() (ui/include/classes/helpers/CArrayHelper.php) compares with strnatcasecmp(),
+# a missing field first; natcasesort() uses the same comparison: strnatcmp_ex() with case folding
+# (php/php-src, ext/standard/strnatcmp.c). Not sorted: preprocessing (the export keeps the order of
+# the steps, which is the processing order), lists of entities with a UUID, value map mappings and
+# LLD filter conditions (export order not verified). tools/validate_template.py checks the result
+# with its own implementation of the comparison.
+def natural_case_compare(first, second):
+    """strnatcmp_ex(..., case-insensitive) of PHP on the UTF-8 bytes: -1, 0 or 1.
+
+    Runs of digits compare as numbers (left-aligned when one starts with 0), whitespace is
+    skipped, other bytes compare one by one after toupper() of the C locale (a-z only).
+    """
+    a, b = first.encode('utf-8'), second.encode('utf-8')
+    if len(a) == 0 or len(b) == 0:
+        return 0 if len(a) == len(b) else (1 if len(a) > len(b) else -1)
+    digit = lambda c: 48 <= c <= 57
+    space = lambda c: c in b' \t\n\v\f\r'
+    upper = lambda c: c - 32 if 97 <= c <= 122 else c
+    at = lambda s, i: s[i] if i < len(s) else 0      # NUL terminator past the end, as in C
+    i = j = 0
+    while a[i] == 48 and i + 1 < len(a) and digit(a[i + 1]):
+        i += 1
+    while b[j] == 48 and j + 1 < len(b) and digit(b[j + 1]):
+        j += 1
+    while True:
+        while space(at(a, i)):
+            i += 1
+        while space(at(b, j)):
+            j += 1
+        ca, cb = at(a, i), at(b, j)
+        if digit(ca) and digit(cb):
+            fractional = ca == 48 or cb == 48       # compare_left() if True, else compare_right()
+            bias = 0
+            while True:
+                end_a, end_b = i >= len(a) or not digit(a[i]), j >= len(b) or not digit(b[j])
+                if end_a or end_b:
+                    result = bias if end_a and end_b else (-1 if end_a else 1)
+                    break
+                if a[i] != b[j]:
+                    if fractional:
+                        result = -1 if a[i] < b[j] else 1
+                        break
+                    bias = bias or (-1 if a[i] < b[j] else 1)
+                i, j = i + 1, j + 1
+            if result != 0:
+                return result
+            if i == len(a) and j == len(b):
+                return 0
+            if i == len(a):
+                return -1
+            if j == len(b):
+                return 1
+            ca, cb = a[i], b[j]
+        ca, cb = upper(ca), upper(cb)
+        if ca != cb:
+            return -1 if ca < cb else 1
+        i, j = i + 1, j + 1
+        if i >= len(a) and j >= len(b):
+            return 0
+        if i >= len(a):
+            return -1
+        if j >= len(b):
+            return 1
+
+
+def sort_like_export(entries, *fields):
+    """Sorts a list in place like CArrayHelper::sort($entries, fields): stable, a missing field first.
+
+    Each field is a function returning the sort value of an entry (None when missing).
+    """
+    def compare(x, y):
+        for field in fields:
+            vx, vy = field(x), field(y)
+            if vx is None or vy is None:
+                result = (vx is not None) - (vy is not None)
+            else:
+                result = natural_case_compare(str(vx), str(vy))
+            if result != 0:
+                return result
+        return 0
+    entries.sort(key=functools.cmp_to_key(compare))   # list.sort() is stable
+
+
+def sort_export_lists(template):
+    """Writes the lists without UUID of one template in the order of the Zabbix 7.0 export."""
+    by = lambda name: (lambda entry: entry.get(name))
+    macro_name = lambda macro: macro['macro'][2:-1]      # order_macros(): without '{$' and '}'
+
+    def tags_and_parameters(element):
+        sort_like_export(element.get('tags', []), by('tag'), by('value'))
+        sort_like_export(element.get('parameters', []), by('name'))
+
+    sort_like_export(template.get('groups', []), by('name'))
+    sort_like_export(template.get('macros', []), macro_name)
+    sort_like_export(template.get('tags', []), by('tag'), by('value'))
+    sort_like_export(template.get('templates', []), by('name'))
+    for item in template.get('items', []):
+        tags_and_parameters(item)
+        for trigger in item.get('triggers', []):
+            tags_and_parameters(trigger)
+    for rule in template.get('discovery_rules', []):
+        sort_like_export(rule.get('lld_macro_paths', []), by('lld_macro'))
+        sort_like_export(rule.get('overrides', []), by('step'))
+        sort_like_export(rule.get('parameters', []), by('name'))
+        for prototype in rule.get('item_prototypes', []):
+            tags_and_parameters(prototype)
+            for trigger in prototype.get('trigger_prototypes', []):
+                tags_and_parameters(trigger)
+        for trigger in rule.get('trigger_prototypes', []):
+            tags_and_parameters(trigger)
+        for host in rule.get('host_prototypes', []):
+            sort_like_export(host.get('group_links', []), lambda link: link['group'].get('name'))
+            sort_like_export(host.get('group_prototypes', []), by('name'))
+            sort_like_export(host.get('templates', []), by('name'))
+            sort_like_export(host.get('tags', []), by('tag'), by('value'))
+            sort_like_export(host.get('macros', []), macro_name)
+
+
 script = strip_comments(open(os.path.join(ROOT, 'src', 'collector.js')).read())
 export = {'zabbix_export': {
     'version': '7.0',
@@ -781,6 +912,8 @@ export = {'zabbix_export': {
         parent(script),
     ],
 }}
+for exported_template in export['zabbix_export']['templates']:
+    sort_export_lists(exported_template)
 with open(os.path.join(ROOT, 'templates', 'zbx_intersight_templates_7.0.yaml'), 'w') as f:
     yaml.dump(export, f, sort_keys=False, allow_unicode=True, width=1000, default_flow_style=False)
 print('ok')

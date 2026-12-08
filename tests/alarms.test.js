@@ -220,8 +220,9 @@ for (const name of templateNames) {
     check(`${name}: severity ${level} -> ${priority}, expression severity/ack/suppressed/nodata, ` +
       'opdata LASTVALUE2 = ack (function 2), LASTVALUE3 = suppressed (function 3)', rule.includes(trigger));
   }
-  check(`${name}: tags component=alarm and alarm-code`,
-    (rule.match(/- tag: component\n\s+value: alarm\n\s+- tag: alarm-code\n\s+value: '\{#ALARM\.CODE\}'\n/g) || []).length === 6);
+  // Tags in the order of the Zabbix 7.0 export (sorted on tag name: alarm-code before component).
+  check(`${name}: tags alarm-code and component=alarm`,
+    (rule.match(/- tag: alarm-code\n\s+value: '\{#ALARM\.CODE\}'\n\s+- tag: component\n\s+value: alarm\n/g) || []).length === 6);
 }
 check('parent passes {$INTERSIGHT.ALARM.CLEARED.WINDOW} (default 1d) to the script',
   /- name: alarm_cleared_window\n\s+value: '\{\$INTERSIGHT\.ALARM\.CLEARED\.WINDOW\}'/.test(yaml) &&
