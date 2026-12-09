@@ -80,7 +80,7 @@
   - Severities: Critical → High (not Disaster), Warning → Warning, Info → Information (prototype can be disabled), Cleared → problem closed. Alarms of severity `None` are not pushed.
   - Acknowledging or suppressing an alarm in Intersight **does not close** the problem: it stays open and the Intersight state is shown in its operational data. Only Cleared closes it.
   - New macros: `{$INTERSIGHT.ALARM.CLEARED.WINDOW}` = `1d`, `{$INTERSIGHT.ALARM.NODATA}` = `2h` (must stay greater than the 1 h heartbeat), `{$INTERSIGHT.ALARM.LOST.DISABLE}` = `1d`, `{$INTERSIGHT.ALARM.LOST.DELETE}` = `7d`. **Deletion must stay longer than disabling** (Zabbix 7.0 doc, "Low-level discovery").
-  - To check after import: whether `{ITEM.LASTVALUE2}` and `{ITEM.LASTVALUE3}` show the raw value or the label of the value map.
+  - The Zabbix server applies the item's value map when it expands `{ITEM.LASTVALUE}` and `{EVENT.OPDATA}` (Zabbix 7.0 manual, "Value mapping"), so the operational data use the value maps "Intersight alarm acknowledged" and "Intersight alarm suppressed" (0 = No, 1 = Yes).
 - **Base units only**: values are stored in W, Wh, g and s instead of kWh, kg and ms, so that Grafana and external time-series databases receive the raw value. Zabbix only adds the K/M/G prefixes on display ("1.5 KWh").
   - 24 h energy in `Wh` (no more `/1000`). **Renamed key** `intersight.energy.kwh.24h` → `intersight.energy.24h`: new UUID, the history of the old item is lost on re-import.
   - Cost: `energy × {$INTERSIGHT.ENERGY.PRICE} / 1000` (the price stays per kWh). CO₂ in `g` (the intensity stays in gCO₂/kWh).
