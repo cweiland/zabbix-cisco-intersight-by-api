@@ -63,9 +63,10 @@
  *    Alarm object (one cond.Alarm; fields: CiscoDevNet/intersight-python cond_alarm.py):
  *      id (Moid), name, code, severity (0 Cleared, 1 Info, 2 Warning, 3 Critical),
  *      ack (1 = Acknowledge, 0 = None), suppressed (0/1), target (AffectedMoDisplayName),
- *      description, last_transition (LastTransitionTime);
+ *      last_transition (LastTransitionTime);
  *      ancestor_type (AncestorMoType) in platform_alarms only.
- *      AcknowledgeBy (a person's name) is never read nor pushed.
+ *      AcknowledgeBy (a person's name) is never read nor pushed. Description is neither
+ *      requested nor pushed: no LLD macro, item or trigger read it.
  *    Returned document:
  *      ts, api {calls, errors[], duration_s, sign_s, max_push_bytes, max_push_moid},
  *        max_push_bytes  UTF-8 size in bytes of the largest value sent to intersight.raw
@@ -161,7 +162,7 @@ function buildAlarmFilter(since) {
 }
 // cond.Alarm fields (CiscoDevNet/intersight-python, intersight/model/cond_alarm.py), all
 // present on a design appliance. AcknowledgeBy is left out on purpose: a person's name.
-var ALARM_SELECT = 'Moid,Name,Code,Severity,Description,Acknowledge,Suppressed,AncestorMoId,' +
+var ALARM_SELECT = 'Moid,Name,Code,Severity,Acknowledge,Suppressed,AncestorMoId,' +
     'AncestorMoType,LastTransitionTime,CreationTime,AffectedMoDisplayName';
 // Severity -> number of the alarm items. Severity 'None' ("no severity" in the SDK) is not in
 // this table: such alarms are not pushed (maintainer decision).
@@ -1562,8 +1563,7 @@ function attachAlarmsToDevices(alarmObjects, devices) {
         entry = {
             id: alarm.Moid, name: alarm.Name || '', code: alarm.Code || '', severity: severity,
             ack: alarm.Acknowledge === 'Acknowledge' ? 1 : 0, suppressed: alarm.Suppressed ? 1 : 0,
-            target: alarm.AffectedMoDisplayName || '', description: alarm.Description || '',
-            last_transition: alarm.LastTransitionTime || ''
+            target: alarm.AffectedMoDisplayName || '', last_transition: alarm.LastTransitionTime || ''
         };
         device = (alarm.AncestorMoId && deviceByMoid.hasOwnProperty(alarm.AncestorMoId)) ? deviceByMoid[alarm.AncestorMoId] : null;
         if (device) {

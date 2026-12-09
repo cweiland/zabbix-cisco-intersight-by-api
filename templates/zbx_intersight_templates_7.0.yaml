@@ -2690,7 +2690,7 @@ zabbix_export:
         function buildAlarmFilter(since) {
             return "Severity ne 'Cleared' or (Severity eq 'Cleared' and LastTransitionTime gt " + since + ")";
         }
-        var ALARM_SELECT = 'Moid,Name,Code,Severity,Description,Acknowledge,Suppressed,AncestorMoId,' +
+        var ALARM_SELECT = 'Moid,Name,Code,Severity,Acknowledge,Suppressed,AncestorMoId,' +
             'AncestorMoType,LastTransitionTime,CreationTime,AffectedMoDisplayName';
         var ALARM_SEVERITY_CODES = { Cleared: 0, Info: 1, Warning: 2, Critical: 3 };
 
@@ -3816,8 +3816,7 @@ zabbix_export:
                 entry = {
                     id: alarm.Moid, name: alarm.Name || '', code: alarm.Code || '', severity: severity,
                     ack: alarm.Acknowledge === 'Acknowledge' ? 1 : 0, suppressed: alarm.Suppressed ? 1 : 0,
-                    target: alarm.AffectedMoDisplayName || '', description: alarm.Description || '',
-                    last_transition: alarm.LastTransitionTime || ''
+                    target: alarm.AffectedMoDisplayName || '', last_transition: alarm.LastTransitionTime || ''
                 };
                 device = (alarm.AncestorMoId && deviceByMoid.hasOwnProperty(alarm.AncestorMoId)) ? deviceByMoid[alarm.AncestorMoId] : null;
                 if (device) {
