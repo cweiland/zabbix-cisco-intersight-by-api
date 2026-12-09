@@ -99,9 +99,10 @@ const filterMatch = /^Severity ne 'Cleared' or \(Severity eq 'Cleared' and LastT
 check('combined filter: not Cleared, or Cleared since <date without milliseconds>', !!filterMatch);
 const sinceMs = filterMatch ? Date.parse(filterMatch[1]) : NaN;
 check('default Cleared window is 1 day', Math.abs(runStart - 86400000 - sinceMs) < 120000);
-check('$select lists the alarm fields and not AcknowledgeBy',
-  query.get('$select') === 'Moid,Name,Code,Severity,Description,Acknowledge,Suppressed,AncestorMoId,' +
-  'AncestorMoType,LastTransitionTime,CreationTime,AffectedMoDisplayName' && !query.get('$select').includes('AcknowledgeBy'));
+check('$select lists the alarm fields, not AcknowledgeBy nor Description',
+  query.get('$select') === 'Moid,Name,Code,Severity,Acknowledge,Suppressed,AncestorMoId,' +
+  'AncestorMoType,LastTransitionTime,CreationTime,AffectedMoDisplayName' &&
+  !query.get('$select').includes('AcknowledgeBy') && !query.get('$select').includes('Description'));
 
 check('server alarm attached through AncestorMoId (Cleared one included, Severity None left out)',
   alarmIds(pushedDevice('srv1').alarms) === 'alarm-cleared,alarm-srv');
@@ -114,8 +115,7 @@ check('platform_alarms keep their AncestorMoType',
 
 const serverAlarm = pushedDevice('srv1').alarms.find(a => a.id === 'alarm-srv');
 check('alarm object fields', toJson(serverAlarm) === toJson({ id: 'alarm-srv', name: 'FixtureServerAlarm', code: 'F0001',
-  severity: 3, ack: 1, suppressed: 0, target: 'fixture-target-1', description: 'fixture description',
-  last_transition: '2026-01-01T00:00:00Z' }));
+  severity: 3, ack: 1, suppressed: 0, target: 'fixture-target-1', last_transition: '2026-01-01T00:00:00Z' }));
 check('recent Cleared alarm pushed with severity 0', pushedDevice('srv1').alarms.find(a => a.id === 'alarm-cleared').severity === 0);
 check('severity numbers: Warning 2, Info 1; suppressed=1 read',
   pushedDevice('cha1').alarms[0].severity === 2 && pushedDevice('cha1').alarms[0].suppressed === 1 &&
@@ -123,6 +123,13 @@ check('severity numbers: Warning 2, Info 1; suppressed=1 read',
 check('AcknowledgeBy and its value are in no pushed or returned JSON',
   !pushedValues.some(v => v.value.includes('AcknowledgeBy') || v.value.includes('fixture-person')) &&
   !toJson(output).includes('fixture-person'));
+// The fixture alarm carries a Description, as an API answer could: it must not be pushed.
+check('no pushed alarm has a description key (device alarms and platform_alarms)',
+  pushedValues.every(v => JSON.parse(v.value).alarms.every(a => !('description' in a))) &&
+  output.platform_alarms.length > 0 && output.platform_alarms.every(a => !('description' in a)));
+check('the alarm description text is in no pushed or returned JSON',
+  !pushedValues.some(v => v.value.includes('fixture description')) &&
+  !toJson(output).includes('fixture description'));
 check('alarm counts unchanged: open and unacknowledged only (critical 1, warning 2, info 2)',
   toJson(output.alarms) === toJson({ critical: 1, warning: 2, info: 2 }));
 
