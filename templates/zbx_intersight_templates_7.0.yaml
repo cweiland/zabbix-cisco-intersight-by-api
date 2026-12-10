@@ -17,7 +17,7 @@ zabbix_export:
     description: 'Linked by host prototypes of "Cisco Intersight by API". Receives data via history.push; makes no API call itself. Class: rack and blade servers.'
     vendor:
       name: cweiland
-      version: 7.0-6
+      version: 7.0-7
     groups:
     - name: Templates/Cisco Intersight
     items:
@@ -1042,7 +1042,7 @@ zabbix_export:
     description: 'Linked by host prototypes of "Cisco Intersight by API". Receives data via history.push; makes no API call itself. Class: chassis.'
     vendor:
       name: cweiland
-      version: 7.0-6
+      version: 7.0-7
     groups:
     - name: Templates/Cisco Intersight
     items:
@@ -1846,7 +1846,7 @@ zabbix_export:
     description: 'Linked by host prototypes of "Cisco Intersight by API". Receives data via history.push; makes no API call itself. Class: Fabric Interconnects.'
     vendor:
       name: cweiland
-      version: 7.0-6
+      version: 7.0-7
     groups:
     - name: Templates/Cisco Intersight
     items:
@@ -2723,7 +2723,7 @@ zabbix_export:
     description: 'Cisco Intersight (SaaS or appliance). Auth: API key v3 hs2019 (default), API key v2 rsa, or OAuth2. Creates one host per server / chassis / Fabric Interconnect and feeds them with history.push. Requires Zabbix 7.0+.'
     vendor:
       name: cweiland
-      version: 7.0-6
+      version: 7.0-7
     groups:
     - name: Templates/Cisco Intersight
     items:
