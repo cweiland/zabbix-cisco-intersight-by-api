@@ -103,7 +103,8 @@ const itemEnds = ['\n    - uuid: ', '\n    discovery_rules:'].map(text => server
 const itemBlock = itemStart < 0 ? '' : serverBlock.slice(itemStart, Math.min(...itemEnds));
 check('item intersight.power.state unchanged: same UUID, key, UNSIGNED, value map "Power state"',
   serverBlock.includes('    - uuid: 2bab154794ca431f80897f6c9c318629\n      name: Power state\n') &&
-  itemBlock.includes('\n      key: intersight.power.state\n') && itemBlock.includes('\n      value_type: UNSIGNED\n') &&
+  // UNSIGNED is the default value_type (C70XmlValidator.php): not written, as in the export.
+  itemBlock.includes('\n      key: intersight.power.state\n') && !itemBlock.includes('\n      value_type: ') &&
   itemBlock.includes('\n      valuemap:\n        name: Power state\n') && itemBlock.includes('\n        - $.power_state\n'));
 
 // Triggers of the item (6-space "- uuid:" entries under "triggers:").

@@ -153,7 +153,8 @@ const sizeItem = between("name: 'API: largest pushed value'", "name: 'API: devic
 const moidItem = between("name: 'API: device of the largest pushed value'", "name: 'Push: values accepted'");
 check('item intersight.api.push.max.bytes: dependent on intersight.collect, UNSIGNED, unit B, $.api.max_push_bytes, DISCARD_VALUE',
   sizeItem.includes('type: DEPENDENT') && sizeItem.includes('key: intersight.api.push.max.bytes\n') &&
-  sizeItem.includes('value_type: UNSIGNED') && sizeItem.includes('key: intersight.collect') &&
+  // UNSIGNED is the default value_type (C70XmlValidator.php): not written, as in the export.
+  !sizeItem.includes('value_type:') && sizeItem.includes('key: intersight.collect') &&
   sizeItem.includes('units: B\n') && sizeItem.includes('- $.api.max_push_bytes\n') &&
   sizeItem.includes('error_handler: DISCARD_VALUE'));
 check('item intersight.api.push.max.bytes: no trigger',

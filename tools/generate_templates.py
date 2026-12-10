@@ -8,7 +8,7 @@ Zabbix rejects item scripts longer than 65535 characters (import error
 copy of src/collector.js without its comments: see strip_comments(). The commented
 file stays the source of truth.
 """
-import functools, hashlib, os, yaml
+import copy, functools, hashlib, os, re, yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -900,6 +900,394 @@ def sort_export_lists(template):
             sort_like_export(host.get('macros', []), macro_name)
 
 
+# ------------------------------------------------------------------ Zabbix 7.0 export form
+# Besides the order of the lists, the import preview finds differences in the form of each
+# entity, so the template is written as the Zabbix 7.0 export writes it. Sources: branch
+# release/7.0 of zabbix/zabbix, commit a988325fef4cbdcce4a4cc8f2a7eaa0bc6a91184. The preview
+# reports a change for the placement of trigger prototypes and for fields written at their default
+# (the file is not completed: CImportDataAdapter::getData() returns it as read). Neither the field
+# order nor the XML_IGNORE_TAG fields make it report a change: CImportDataNormalizer::convert()
+# removes XML_IGNORE_TAG fields such as delay '0' on both sides before the comparison, and PHP !=
+# on arrays ignores key order (PHP manual, "Array Operators"). The field order is still shown: for
+# an entity reported as changed, the preview window writes its fields as YAML
+# (CControllerPopupImportCompare.php, objectToRows(), convertToYaml()), so a file in the export
+# order is displayed in the same order as the existing template. Both are written like the export.
+# - ui/include/classes/export/CConfigurationExportBuilder.php, formatDiscoveryRules(): a trigger
+#   prototype on exactly one item is written under that item prototype (trigger_prototypes), not
+#   under the rule.
+# - Same file, build() and buildArrayRow(): fields are written in the order of the schema rules;
+#   an XML_MULTIPLE rule is replaced by its first matching "if" (or its "else"); an XML_IGNORE_TAG
+#   field with export_default is written with that value; a field that is not required, without
+#   export_always and equal to its default ("==" in PHP) is not written; an empty array that is not
+#   required is not written.
+# - Schema: ui/include/classes/import/validators/C70XmlValidator.php, getSchema(), with the
+#   constants of ui/include/classes/xml/CXmlConstantValue.php and CXmlConstantName.php. The three
+#   files are copied, unmodified, in tools/zabbix_schema/ (SOURCE.md) and read here as text: no
+#   PHP is run. tools/validate_template.py checks the result with its own reader of the schema.
+# The values of CXmlConstantValue are PHP constants defined elsewhere in Zabbix (not copied), so
+# they are compared by constant name: the template holds the names of CXmlConstantName, which the
+# "in" maps of the schema give for each CXmlConstantValue. A construct this reader does not
+# evaluate (closure, callback, ex_rules, ex_default) stops the generation if a field of the template
+# needs it: never guessed.
+ZABBIX_SCHEMA_DIR = os.path.join(ROOT, 'tools', 'zabbix_schema')
+
+
+class PhpUnevaluated:
+    """A PHP expression not evaluated by this reader (closure, callback, other class constant)."""
+    def __init__(self, text):
+        self.text = text
+
+
+class PhpValueConstant:
+    """CXmlConstantValue::NAME, kept by name (its value is a Zabbix constant not copied here)."""
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        return isinstance(other, PhpValueConstant) and other.name == self.name
+
+    def __hash__(self):
+        return hash(('CXmlConstantValue', self.name))
+
+    def __repr__(self):
+        return 'CXmlConstantValue::' + self.name
+
+
+PHP_TOKEN = re.compile(r"""
+    (?P<skip>\s+|//[^\n]*|/\*.*?\*/)
+  | (?P<string>'(?:[^'\\]|\\.)*')
+  | (?P<number>\d+)
+  | (?P<operator>=>|::|->|!=|==|[\[\](),|+;:=])
+  | (?P<name>\$?[A-Za-z_][A-Za-z0-9_]*)
+""", re.S | re.X)
+
+
+def php_tokens(text):
+    tokens, position = [], 0
+    while position < len(text):
+        match = PHP_TOKEN.match(text, position)
+        if not match:
+            raise SystemExit('Zabbix schema: unexpected PHP text at %r' % text[position:position + 40])
+        if match.lastgroup != 'skip':
+            tokens.append((match.lastgroup, match.group()))
+        position = match.end()
+    return tokens
+
+
+class PhpSchemaReader:
+    """Evaluates the PHP array literals of C70XmlValidator.php (subset used by getSchema())."""
+
+    def __init__(self):
+        read = lambda name: open(os.path.join(ZABBIX_SCHEMA_DIR, name), encoding='utf-8').read()
+        self.names = dict(re.findall(r"^\s*const (\w+) = '([^']*)';", read('CXmlConstantName.php'), re.M))
+        validator = read('C70XmlValidator.php')
+        self.property_text = dict(re.findall(r'^\tprivate \$(\w+) = (\[.*?^\t\]);', validator, re.M | re.S))
+        self.properties = {}
+        # Body of getSchema(): from "return " to the closing brace of the method (one tab).
+        schema_start = validator.index('public function getSchema() {')
+        schema_end = validator.index('\n\t}\n', schema_start)
+        self.schema = self.evaluate(validator[validator.index('return ', schema_start) + len('return '):schema_end])
+
+    def evaluate(self, text):
+        self.tokens, self.position = php_tokens(text), 0
+        return self.expression()
+
+    def property(self, name):
+        if name not in self.properties:
+            saved = self.tokens, self.position
+            self.properties[name] = self.evaluate(self.property_text[name])
+            self.tokens, self.position = saved
+        return self.properties[name]
+
+    def peek(self):
+        return self.tokens[self.position][1] if self.position < len(self.tokens) else None
+
+    def take(self, expected=None):
+        kind, text = self.tokens[self.position]
+        if expected is not None and text != expected:
+            raise SystemExit('Zabbix schema: expected %r, found %r' % (expected, text))
+        self.position += 1
+        return kind, text
+
+    def expression(self):
+        value = self.term()
+        while self.peek() in ('|', '+'):
+            operator = self.take()[1]
+            right = self.term()
+            if operator == '|' and isinstance(value, frozenset) and isinstance(right, frozenset):
+                value = value | right
+            elif operator == '+' and isinstance(value, dict) and isinstance(right, dict):
+                # PHP array union: every key of the left array, then the new keys of the right one.
+                value = dict(value)
+                for key, element in right.items():
+                    value.setdefault(key, element)
+            else:
+                value = PhpUnevaluated(operator)
+        return value
+
+    def skip_until_end_of_value(self, start_text):
+        depth = 0
+        while not (depth == 0 and self.peek() in (',', ']', ';')):
+            text = self.take()[1]
+            depth += text in ('(', '[')
+            depth -= text in (')', ']')
+        return PhpUnevaluated(start_text)
+
+    def term(self):
+        kind, text = self.take()
+        if text == '[':
+            return self.array()
+        if kind == 'string':
+            return re.sub(r"\\([\\'])", r'\1', text[1:-1])
+        if kind == 'number':
+            return int(text)
+        if text in ('static', 'fn'):
+            return self.skip_until_end_of_value(text)
+        if text == '$this' and self.peek() == '->':
+            self.take()
+            value = self.property(self.take()[1])
+            while self.peek() == '[':
+                self.take()
+                index = self.expression()
+                self.take(']')
+                value = value[index] if isinstance(value, dict) else PhpUnevaluated('index')
+            return value
+        if kind == 'name' and self.peek() == '::':
+            self.take()
+            constant = self.take()[1]
+            if text == 'CXmlConstantValue':
+                return PhpValueConstant(constant)
+            if text == 'CXmlConstantName':
+                return self.names[constant]
+            return PhpUnevaluated(text + '::' + constant)
+        if kind == 'name' and self.peek() == '(':
+            self.take()
+            arguments = []
+            while self.peek() != ')':
+                arguments.append(self.expression())
+                if self.peek() == ',':
+                    self.take()
+            self.take(')')
+            if any(not isinstance(argument, dict) for argument in arguments):
+                return PhpUnevaluated(text)
+            if text == 'array_flip' and len(arguments) == 1:
+                return {value: key for key, value in arguments[0].items()}
+            if text == 'array_diff_key' and len(arguments) == 2:
+                return {key: value for key, value in arguments[0].items() if key not in arguments[1]}
+            return PhpUnevaluated(text)
+        if text in ('true', 'false'):
+            return text == 'true'
+        if text.startswith('XML_'):
+            return frozenset([text])
+        return PhpUnevaluated(text)
+
+    def array(self):
+        result, next_index = {}, 0
+        while self.peek() != ']':
+            first = self.expression()
+            if self.peek() == '=>':
+                self.take()
+                key, value = first, self.expression()
+            else:
+                key, value = next_index, first
+            if isinstance(key, int):
+                next_index = max(next_index, key + 1)
+            result[key] = value
+            if self.peek() == ',':
+                self.take()
+        self.take(']')
+        return result
+
+
+def php_loose_equal(first, second):
+    """PHP 8 "==" on two strings: numeric strings compare as numbers, other strings as text."""
+    numeric = re.compile(r'[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*\Z')
+    if numeric.match(first) and numeric.match(second):
+        return float(first) == float(second)
+    return first == second
+
+
+def rule_flags(rule):
+    flags = rule['type']
+    return frozenset() if flags == 0 else flags
+
+
+class ExportForm:
+    """Writes one template as CConfigurationExportBuilder::build() writes it (see above)."""
+
+    def __init__(self, reader):
+        self.template_rules = reader.schema['rules']['templates']['rules']['template']['rules']
+
+    def fail(self, where, message):
+        raise SystemExit('Zabbix 7.0 export form, %s: %s' % (where, message))
+
+    def matching_rule(self, rule, row, sibling_rules, where, depth=0):
+        """Follows XML_MULTIPLE rules as build() does (first "if" that matches, else "else")."""
+        while 'XML_MULTIPLE' in rule_flags(rule):
+            for candidate in rule['rules'].values():
+                if 'else' in candidate or self.condition_holds(candidate['if'], row, sibling_rules, where, depth):
+                    break
+            else:
+                self.fail(where, 'no XML_MULTIPLE rule matches')
+            merged = dict(candidate)
+            merged['type'] = rule_flags(candidate) | (rule_flags(rule) & {'XML_REQUIRED'})
+            if 'default' not in merged and 'default' in rule:
+                merged['default'] = rule['default']
+            rule = merged
+        for unsupported in ('ex_rules', 'ex_default'):
+            if unsupported in rule:
+                self.fail(where, 'rule with %s, not evaluated by this reader' % unsupported)
+        return rule
+
+    def condition_holds(self, condition, row, sibling_rules, where, depth):
+        if not isinstance(condition, dict) or not isinstance(condition.get('in'), dict):
+            self.fail(where, 'XML_MULTIPLE condition not evaluated by this reader (%s)'
+                      % getattr(condition, 'text', 'in'))
+        return self.internal_value(row, condition['tag'], sibling_rules, where, depth + 1) in condition['in']
+
+    def internal_value(self, row, field, sibling_rules, where, depth):
+        """Value of a field as stored by Zabbix: the CXmlConstantValue key of its name, or its default."""
+        if depth > 10:
+            self.fail(where, 'XML_MULTIPLE conditions too deep')
+        rule = self.matching_rule(sibling_rules[field], row, sibling_rules, where + '.' + field, depth)
+        if field not in row:
+            if 'default' not in rule:
+                self.fail(where, 'field %s absent and without default' % field)
+            return rule['default']
+        if 'in' not in rule:
+            return row[field]
+        if not isinstance(rule['in'], dict):
+            self.fail(where, 'values of field %s not evaluated by this reader' % field)
+        keys = [key for key, name in rule['in'].items() if name == row[field]]
+        if len(keys) != 1:
+            self.fail(where, 'value %r of field %s is not one constant name of the schema' % (row[field], field))
+        return keys[0]
+
+    def equals_default(self, value, rule, row, field, sibling_rules, where):
+        """buildArrayRow(): $default_value == $value, on the values stored by Zabbix."""
+        default = rule.get('default')
+        if 'in' in rule:
+            if default is None or not isinstance(rule['in'], dict) or default not in rule['in']:
+                self.fail(where, 'default of field %s not evaluated by this reader' % field)
+            return self.internal_value(row, field, sibling_rules, where, 0) == default
+        if default is None:
+            return value == ''                      # PHP: null == '' is true, null == '0' is false
+        if isinstance(default, PhpValueConstant) or not isinstance(default, (str, int)):
+            self.fail(where, 'default of field %s not evaluated by this reader' % field)
+        return php_loose_equal(str(default), value)
+
+    def object(self, row, rules, where):
+        if not isinstance(row, dict):
+            self.fail(where, 'object expected')
+        unknown = [field for field in row if field not in rules]
+        if unknown:
+            self.fail(where, 'fields not in the Zabbix 7.0 schema: %s' % ', '.join(unknown))
+        written = {}
+        for field in rules:
+            field_where = '%s.%s' % (where, field)
+            rule = self.matching_rule(rules[field], row, rules, field_where)
+            flags = rule_flags(rule)
+            if 'XML_IGNORE_TAG' in flags:
+                if 'export_default' in rule:
+                    if field in row and row[field] != rule['export_default']:
+                        self.fail(field_where, 'ignored at import, exported as %r' % (rule['export_default'],))
+                    written[field] = copy.deepcopy(rule['export_default'])
+                elif 'export_always' in rule:
+                    if field not in row:
+                        self.fail(field_where, 'always exported, its value must be written')
+                    written[field] = row[field]
+                elif field in row:
+                    self.fail(field_where, 'ignored at import and never exported: remove it')
+                continue
+            if field not in row:
+                if 'XML_REQUIRED' in flags:
+                    self.fail(field_where, 'required field missing')
+                continue
+            value = self.value(row[field], rule, row, field, rules, field_where)
+            if value is not None:
+                written[field] = value
+        return written
+
+    def value(self, value, rule, row, field, sibling_rules, where):
+        flags = rule_flags(rule)
+        required = 'XML_REQUIRED' in flags
+        if 'XML_ARRAY' in flags:
+            written = self.object(value, rule['rules'], where)
+        elif 'XML_INDEXED_ARRAY' in flags:
+            if not isinstance(value, list):
+                self.fail(where, 'list expected')
+            element_rule = rule['rules'][rule['prefix']]
+            if 'XML_ARRAY' in rule_flags(element_rule):
+                written = [self.object(element, element_rule['rules'], '%s[%d]' % (where, index))
+                           for index, element in enumerate(value)]
+            else:
+                written = list(value)
+        elif 'XML_STRING' in flags:
+            if not isinstance(value, str):
+                self.fail(where, 'string expected')
+            if 'in' in rule and (not isinstance(rule['in'], dict) or value not in rule['in'].values()):
+                self.fail(where, 'value %r is not allowed by the schema' % value)
+            if not required and 'export_always' not in rule and \
+                    self.equals_default(value, rule, row, field, sibling_rules, where):
+                return None
+            return value
+        else:
+            self.fail(where, 'rule type not handled by this reader')
+        return written if (required or written) else None
+
+    def template(self, template):
+        return self.object(template, self.template_rules, 'template ' + template.get('template', '?'))
+
+
+def function_item_keys(expression, template_name, where):
+    """Item keys of the functions of a trigger expression, e.g. min(/T/key[a,b],5m) -> key[a,b]."""
+    keys = []
+    for host_match in re.finditer(r'\(\s*/([^/]*)/', expression):
+        if host_match.group(1) != template_name:
+            raise SystemExit('%s: function on another host %r' % (where, host_match.group(1)))
+        position, depth, quoted = host_match.end(), 0, False
+        while position < len(expression):
+            character = expression[position]
+            if quoted:
+                if character == '\\':
+                    position += 1
+                elif character == '"':
+                    quoted = False
+            elif character == '"' and depth > 0:
+                quoted = True
+            elif character == '[':
+                depth += 1
+            elif character == ']':
+                depth -= 1
+            elif depth == 0 and character in ',)':
+                break
+            position += 1
+        keys.append(expression[host_match.end():position].strip())
+    return keys
+
+
+def place_single_item_trigger_prototypes(template):
+    """formatDiscoveryRules(): a trigger prototype on one item goes under that item prototype."""
+    for rule in template.get('discovery_rules', []):
+        prototypes = {prototype['key']: prototype for prototype in rule.get('item_prototypes', [])}
+        kept = []
+        for trigger in rule.get('trigger_prototypes', []):
+            where = '%s, trigger prototype %r' % (template['template'], trigger['name'])
+            keys = set(function_item_keys(trigger['expression'] + ' ' + trigger.get('recovery_expression', ''),
+                                          template['template'], where))
+            if len(keys) != 1:
+                kept.append(trigger)
+                continue
+            key = keys.pop()
+            if key not in prototypes:
+                raise SystemExit('%s: item %s is not a prototype of rule %s' % (where, key, rule['key']))
+            prototypes[key].setdefault('trigger_prototypes', []).append(trigger)
+        if kept:
+            rule['trigger_prototypes'] = kept
+        else:
+            rule.pop('trigger_prototypes', None)
+
+
 script = strip_comments(open(os.path.join(ROOT, 'src', 'collector.js')).read())
 export = {'zabbix_export': {
     'version': '7.0',
@@ -912,8 +1300,11 @@ export = {'zabbix_export': {
         parent(script),
     ],
 }}
-for exported_template in export['zabbix_export']['templates']:
+export_form = ExportForm(PhpSchemaReader())
+for index, exported_template in enumerate(export['zabbix_export']['templates']):
+    place_single_item_trigger_prototypes(exported_template)
     sort_export_lists(exported_template)
+    export['zabbix_export']['templates'][index] = export_form.template(exported_template)
 with open(os.path.join(ROOT, 'templates', 'zbx_intersight_templates_7.0.yaml'), 'w') as f:
     yaml.dump(export, f, sort_keys=False, allow_unicode=True, width=1000, default_flow_style=False)
 print('ok')

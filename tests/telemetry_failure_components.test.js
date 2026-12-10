@@ -133,28 +133,31 @@ check('signatures of every Intersight request verified (' + verified.filter(Bool
 const yaml = fs.readFileSync(path.join(__dirname, '..', 'templates', 'zbx_intersight_templates_7.0.yaml'), 'utf8');
 const templateBlocks = yaml.split(/\n  - uuid: \w+\n    template: /).slice(1);
 const blockOf = name => templateBlocks.find(block => block.startsWith(name + '\n')) || '';
-// Text of one discovery rule: from its "name:" line to its "item_prototypes:" line included (the
-// rule's own preprocessing comes before its prototypes, which have their own steps).
-const PROTOTYPES_LINE = '      item_prototypes:\n';
+// Text of one discovery rule, newline included: from its "name:" line to the next line indented by
+// 4 spaces (next rule "    - uuid:" or next template section) or the end. The rule's own fields are
+// indented by 6 spaces, those of its prototypes by 8 or more (their steps do not match below).
 const ruleHeader = (block, ruleName) => {
   const start = block.indexOf('      name: ' + ruleName + '\n');
   if (start < 0) return '';
-  const end = block.indexOf(PROTOTYPES_LINE, start);
-  return end < 0 ? '' : block.slice(start, end + PROTOTYPES_LINE.length);
+  const lines = block.slice(start).split('\n');
+  const end = lines.findIndex((line, index) => index > 0 && !line.startsWith('     '));
+  return (end < 0 ? lines : lines.slice(0, end)).join('\n') + '\n';
 };
 for (const template of ['Cisco Intersight Server by push', 'Cisco Intersight Chassis by push', 'Cisco Intersight FI by push']) {
   const block = blockOf(template);
   for (const [ruleName, listPath] of [['PSU discovery', '$.psus'], ['Network port discovery', '$.ports']]) {
     const rule = ruleHeader(block, ruleName);
-    // The rule's single JSONPath step with DISCARD_VALUE, followed by the next rule field (6 spaces
-    // then a letter: not a second step "- type", not error_handler_params).
+    // The rule's single JSONPath step with DISCARD_VALUE: preprocessing is the last field of these
+    // rules in the Zabbix 7.0 export order, so the step ends the rule block (no second step "- type",
+    // no error_handler_params), or a rule field (6 spaces then a letter) follows.
     // Plain text search, no RegExp built from a string (CodeQL "Incomplete string escaping").
     const discardStep = '\n      preprocessing:\n      - type: JSONPATH\n        parameters:\n        - ' + listPath +
       '\n        error_handler: DISCARD_VALUE\n';
     const stepEnd = rule.indexOf(discardStep) + discardStep.length;
     const nextLine = rule.slice(stepEnd, stepEnd + 7);
     check(`${template} / ${ruleName}: missing ${listPath} discarded (DISCARD_VALUE), no CUSTOM_VALUE`,
-      rule.includes(discardStep) && nextLine.startsWith('      ') && nextLine[6] !== ' ' && nextLine[6] !== '-' &&
+      rule.includes(discardStep) && (nextLine === '' || (nextLine.startsWith('      ') && nextLine[6] !== ' ' &&
+        nextLine[6] !== '-')) &&
       !rule.includes('CUSTOM_VALUE') && !rule.includes('error_handler_params'));
   }
 }

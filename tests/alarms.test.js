@@ -199,8 +199,11 @@ for (const name of templateNames) {
   check(`${name}: master and path`, name === 'Cisco Intersight by API'
     ? /key: intersight\.collect\n/.test(rule) && rule.includes('- $.platform_alarms\n')
     : /key: intersight\.raw\n/.test(rule) && rule.includes('- $.alarms\n'));
-  check(`${name}: lost resources fields hold exactly one macro`,
-    rule.includes("\n      lifetime_type: DELETE_AFTER\n      lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'\n") &&
+  // lifetime_type DELETE_AFTER is the default of the Zabbix 7.0 schema (C70XmlValidator.php): like
+  // the export, the template does not write it (tools/validate_template.py checks the export form).
+  check(`${name}: lost resources fields hold exactly one macro (lifetime_type at its default DELETE_AFTER)`,
+    !/\n {6}lifetime_type: /.test(rule) &&
+    rule.includes("\n      delay: '0'\n      lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'\n") &&
     rule.includes("\n      enabled_lifetime_type: DISABLE_AFTER\n      enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'\n"));
   check(`${name}: default delete delay longer than disable delay`,
     durationSeconds(macroValue(block, 'INTERSIGHT.ALARM.LOST.DELETE')) > durationSeconds(macroValue(block, 'INTERSIGHT.ALARM.LOST.DISABLE')));
@@ -220,10 +223,12 @@ for (const name of templateNames) {
     const expression = `last(${item('severity')})=${level} and last(${item('ack')})>=0 and ` +
       `last(${item('suppressed')})>=0 and nodata(${item('severity')},{$INTERSIGHT.ALARM.NODATA})=0`;
     // Plain text search, no RegExp built from a string (CodeQL "Incomplete string escaping").
-    // Trigger prototype fields are indented by 8 spaces in every template.
+    // Trigger prototype fields are indented by 8 spaces in every template, in the order of the
+    // Zabbix 7.0 schema (opdata before priority).
     const trigger = 'expression: ' + expression +
-      "\n        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'\n        priority: " + priority +
-      "\n        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'\n";
+      "\n        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'" +
+      "\n        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'" +
+      '\n        priority: ' + priority + '\n';
     check(`${name}: severity ${level} -> ${priority}, expression severity/ack/suppressed/nodata, ` +
       'opdata LASTVALUE2 = ack (function 2), LASTVALUE3 = suppressed (function 3)', rule.includes(trigger));
   }
@@ -277,7 +282,8 @@ for (const name of templateNames.filter(templateName => templateName !== 'Cisco 
     const lines = itemLines(blockOf(name) || '', item.key);
     check(`${name}: item ${item.key} kept (name, dependent on intersight.raw, path, tag), without trigger`,
       lines.includes('      name: ' + item.name) && lines.includes('      type: DEPENDENT') &&
-      lines.includes('      value_type: UNSIGNED') && lines.includes('        key: intersight.raw') &&
+      // UNSIGNED is the default value_type (C70XmlValidator.php): not written, as in the export.
+      !lines.some(line => line.startsWith('      value_type: ')) && lines.includes('        key: intersight.raw') &&
       lines.includes('        - ' + item.path) && lines.includes('        value: alarms') &&
       !lines.includes('      triggers:'));
   }

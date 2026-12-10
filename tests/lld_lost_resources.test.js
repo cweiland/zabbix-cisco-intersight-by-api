@@ -1,8 +1,8 @@
 // Lost resources of the "PSU discovery" and "Network port discovery" rules (device templates).
 // Without enabled_lifetime_type, the Zabbix 7.0 import defaults to DISABLE_IMMEDIATELY
 // (ui/include/classes/import/validators/C70XmlValidator.php): one run without telemetry
-// (psus / ports = []) disabled every PSU and port. Both rules now set the four fields, each
-// holding one macro and nothing else ("User macros supported by location", note 1), and the
+// (psus / ports = []) disabled every PSU and port. Both rules now set the four fields (lifetime_type
+// at its default DELETE_AFTER, not written, as in the export), each holding one macro and nothing else ("User macros supported by location", note 1), and the
 // delete delay must be longer than the disable delay (Zabbix 7.0 "Low-level discovery").
 // A failed telemetry request no longer sends []: psus / ports are left out and the rules discard
 // the value (tests/telemetry_failure_components.test.js). These delays remain a second safeguard.
@@ -16,7 +16,9 @@ const yaml = fs.readFileSync(path.join(__dirname, '..', 'templates', 'zbx_inters
 // Text of each template block, split on "- uuid: ..." + "template: <name>".
 const templateBlocks = yaml.split(/\n  - uuid: \w+\n    template: /).slice(1);
 const blockOf = name => templateBlocks.find(block => block.startsWith(name + '\n')) || '';
-// Header of a discovery rule: from its "name:" line to its "lld_macro_paths:" line.
+// Text of a discovery rule up to its "lld_macro_paths:" line (prototypes included: in the Zabbix 7.0
+// export order, item_prototypes comes before lld_macro_paths). The lost-resource fields are read at
+// 6 spaces, the indentation of the rule's own fields.
 const ruleHeader = (block, ruleName) => {
   const start = block.indexOf('      name: ' + ruleName + '\n');
   if (start < 0) return '';
@@ -35,8 +37,9 @@ const durationSeconds = text => {
   return match ? +match[1] * { '': 1, s: 1, m: 60, h: 3600, d: 86400, w: 604800 }[match[2]] : NaN;
 };
 
+// lifetime_type DELETE_AFTER is the default of the Zabbix 7.0 schema (C70XmlValidator.php): like the
+// export, the template does not write it (tools/validate_template.py checks the export form).
 const EXPECTED_LIFETIME_LINES = [
-  '      lifetime_type: DELETE_AFTER',
   "      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'",
   '      enabled_lifetime_type: DISABLE_AFTER',
   "      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'"
@@ -46,7 +49,7 @@ for (const template of ['Cisco Intersight Server by push', 'Cisco Intersight Cha
   const block = blockOf(template);
   for (const rule of ['PSU discovery', 'Network port discovery']) {
     const lifetimeLines = ruleHeader(block, rule).split('\n').filter(line => /^ {6}(enabled_)?lifetime(_type)?: /.test(line));
-    check(`${template} / ${rule}: exactly the four lost-resource fields, one macro each`,
+    check(`${template} / ${rule}: lost-resource fields (lifetime_type at its default DELETE_AFTER), one macro each`,
       JSON.stringify(lifetimeLines) === JSON.stringify(EXPECTED_LIFETIME_LINES));
   }
   const disable = macroValue(block, 'INTERSIGHT.LLD.LOST.DISABLE'), remove = macroValue(block, 'INTERSIGHT.LLD.LOST.DELETE');

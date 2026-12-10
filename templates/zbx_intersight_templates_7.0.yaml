@@ -25,6 +25,7 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
+      delay: '0'
       history: '0'
       value_type: TEXT
       trends: '0'
@@ -38,14 +39,14 @@ zabbix_export:
       name: 'Raw data: length'
       type: DEPENDENT
       key: intersight.raw.length
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
       preprocessing:
       - type: JAVASCRIPT
         parameters:
         - return value.length;
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -61,14 +62,14 @@ zabbix_export:
       name: 'Alarms: critical'
       type: DEPENDENT
       key: intersight.alarms.critical
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -78,14 +79,14 @@ zabbix_export:
       name: 'Alarms: warning'
       type: DEPENDENT
       key: intersight.alarms.warning
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -95,10 +96,9 @@ zabbix_export:
       name: Model
       type: DEPENDENT
       key: intersight.model
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: MODEL
       preprocessing:
@@ -109,6 +109,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -118,10 +120,9 @@ zabbix_export:
       name: Serial number
       type: DEPENDENT
       key: intersight.serial
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: SERIALNO_A
       preprocessing:
@@ -132,6 +133,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -141,15 +144,16 @@ zabbix_export:
       name: 'Power: average'
       type: DEPENDENT
       key: intersight.power
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -159,15 +163,16 @@ zabbix_export:
       name: 'Power: peak'
       type: DEPENDENT
       key: intersight.power.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_max_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -177,15 +182,16 @@ zabbix_export:
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
       key: intersight.temp.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -195,15 +201,16 @@ zabbix_export:
       name: 'Fans: lowest speed'
       type: DEPENDENT
       key: intersight.fan.min
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -213,15 +220,16 @@ zabbix_export:
       name: 'Fans: highest speed'
       type: DEPENDENT
       key: intersight.fan.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -231,15 +239,16 @@ zabbix_export:
       name: 'PSU: highest utilization'
       type: DEPENDENT
       key: intersight.psu.util.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -249,14 +258,15 @@ zabbix_export:
       name: 'Network: errors in window'
       type: DEPENDENT
       key: intersight.net.errors
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.net_errors
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -268,8 +278,8 @@ zabbix_export:
       key: intersight.energy.24h
       delay: 1h
       value_type: FLOAT
-      params: avg(//intersight.power,24h)*24
       units: Wh
+      params: avg(//intersight.power,24h)*24
       tags:
       - tag: class
         value: server
@@ -279,14 +289,15 @@ zabbix_export:
       name: 'Memory: correctable ECC errors in window'
       type: DEPENDENT
       key: intersight.mem.ecc.correctable
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.mem_ecc_correctable
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -302,14 +313,15 @@ zabbix_export:
       name: 'Memory: uncorrectable ECC errors in window'
       type: DEPENDENT
       key: intersight.mem.ecc.uncorrectable
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.mem_ecc_uncorrectable
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -326,10 +338,9 @@ zabbix_export:
       name: 'Memory: DIMMs with ECC errors'
       type: DEPENDENT
       key: intersight.mem.ecc.dimms
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 30d
+      value_type: CHAR
       trends: '0'
       preprocessing:
       - type: JSONPATH
@@ -339,6 +350,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1h
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -348,15 +361,16 @@ zabbix_export:
       name: 'CPU: utilization'
       type: DEPENDENT
       key: intersight.cpu.util
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.cpu_util
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -371,15 +385,16 @@ zabbix_export:
       name: 'CPU: peak utilization in window'
       type: DEPENDENT
       key: intersight.cpu.util.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.cpu_util_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -389,15 +404,16 @@ zabbix_export:
       name: 'Temperature: smallest margin to critical'
       type: DEPENDENT
       key: intersight.temp.margin
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_margin_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -413,15 +429,16 @@ zabbix_export:
       name: 'Temperature: smallest margin to non-critical threshold'
       type: DEPENDENT
       key: intersight.temp.margin.degraded
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_margin_degraded_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -437,15 +454,16 @@ zabbix_export:
       name: 'Fans: smallest margin to lower critical speed'
       type: DEPENDENT
       key: intersight.fan.margin
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_margin_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -461,10 +479,9 @@ zabbix_export:
       name: Firmware (CIMC)
       type: DEPENDENT
       key: intersight.firmware
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 30d
+      value_type: CHAR
       trends: '0'
       inventory_link: SOFTWARE
       preprocessing:
@@ -475,6 +492,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -490,10 +509,9 @@ zabbix_export:
       name: Management IP
       type: DEPENDENT
       key: intersight.mgmt.ip
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: OOB_IP
       preprocessing:
@@ -504,6 +522,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -513,9 +533,7 @@ zabbix_export:
       name: Power state
       type: DEPENDENT
       key: intersight.power.state
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       valuemap:
         name: Power state
       preprocessing:
@@ -523,6 +541,8 @@ zabbix_export:
         parameters:
         - $.power_state
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: server
@@ -545,52 +565,50 @@ zabbix_export:
       name: PSU discovery
       type: DEPENDENT
       key: intersight.psu.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      lld_macro_paths:
-      - lld_macro: '{#PSU}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.psus
-        error_handler: DISCARD_VALUE
       item_prototypes:
       - uuid: 91272f7a25ee43da903e5e82ccba3e18
         name: 'PSU {#PSU}: utilization'
         type: DEPENDENT
         key: intersight.psu.util[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
+        trigger_prototypes:
+        - uuid: 8ca0aaa800b14988a5ca1e0fe44e30f2
+          expression: min(/Cisco Intersight Server by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
+          name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
+          priority: WARNING
+          description: 'Little headroom left: losing the other PSU could overload this one.'
       - uuid: 63938147441e4f169f6ed686d6ba6e81
         name: 'PSU {#PSU}: output power'
         type: DEPENDENT
         key: intersight.psu.out[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].out_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
@@ -600,36 +618,36 @@ zabbix_export:
         name: 'PSU {#PSU}: input power'
         type: DEPENDENT
         key: intersight.psu.in[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].in_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
-      trigger_prototypes:
-      - uuid: 8ca0aaa800b14988a5ca1e0fe44e30f2
-        expression: min(/Cisco Intersight Server by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
-        name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
-        priority: WARNING
-        description: 'Little headroom left: losing the other PSU could overload this one.'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PSU}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.psus
+        error_handler: DISCARD_VALUE
     - uuid: 584ca6a89ad647e5b8830d584a07e8d2
       name: Network port discovery
       type: DEPENDENT
       key: intersight.port.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
-      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      enabled_lifetime_type: DISABLE_AFTER
-      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      delay: '0'
       filter:
         evaltype: AND
         conditions:
@@ -644,30 +662,24 @@ zabbix_export:
           value: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
           operator: NOT_MATCHES_REGEX
           formulaid: C
-      lld_macro_paths:
-      - lld_macro: '{#PORT_ROLE}'
-        path: $.role
-      - lld_macro: '{#PORT}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.ports
-        error_handler: DISCARD_VALUE
+      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
       item_prototypes:
       - uuid: d78de6a6b9de44b280951a5dae42e325
         name: 'Port {#PORT}: received'
         type: DEPENDENT
         key: intersight.port.rx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].rx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -679,15 +691,16 @@ zabbix_export:
         name: 'Port {#PORT}: transmitted'
         type: DEPENDENT
         key: intersight.port.tx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].tx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -699,15 +712,16 @@ zabbix_export:
         name: 'Port {#PORT}: link speed'
         type: DEPENDENT
         key: intersight.port.speed[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].speed_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -719,44 +733,55 @@ zabbix_export:
         name: 'Port {#PORT}: errors in window'
         type: DEPENDENT
         key: intersight.port.errors[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].errors.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: b71c852e58944cdaaf616978493e2588
+          expression: min(/Cisco Intersight Server by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
+          name: 'Intersight: port {#PORT} has errors for 3 runs'
+          priority: WARNING
+          description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
       - uuid: 7b58a45289fa4768a82d2b7d0ff6090d
         name: 'Port {#PORT}: bandwidth utilization'
         type: DEPENDENT
         key: intersight.port.util[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: 76a8c16ef0254bbf8be87b8e6bbb8e00
+          expression: min(/Cisco Intersight Server by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
+          name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
+          priority: WARNING
       - uuid: 2c40c7f5feba492388a7d1e9c372eb21
         name: 'Port {#PORT}: link state'
         type: DEPENDENT
         key: intersight.port.up[{#PORT}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
+        delay: '0'
         valuemap:
           name: Link state
         preprocessing:
@@ -764,37 +789,143 @@ zabbix_export:
           parameters:
           - $.ports[?(@.name=='{#PORT}')].up.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
-      trigger_prototypes:
-      - uuid: b71c852e58944cdaaf616978493e2588
-        expression: min(/Cisco Intersight Server by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
-        name: 'Intersight: port {#PORT} has errors for 3 runs'
-        priority: WARNING
-        description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
-      - uuid: 76a8c16ef0254bbf8be87b8e6bbb8e00
-        expression: min(/Cisco Intersight Server by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
-        name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
-        priority: WARNING
-      - uuid: 4cd8cc68e57c411ab4fb280e0c3c343b
-        expression: last(/Cisco Intersight Server by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight Server by push/intersight.port.up[{#PORT}],24h)=1
-        name: 'Intersight: port {#PORT} link down'
-        priority: AVERAGE
-        description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
-        manual_close: 'YES'
+        trigger_prototypes:
+        - uuid: 4cd8cc68e57c411ab4fb280e0c3c343b
+          expression: last(/Cisco Intersight Server by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight Server by push/intersight.port.up[{#PORT}],24h)=1
+          name: 'Intersight: port {#PORT} link down'
+          priority: AVERAGE
+          description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
+          manual_close: 'YES'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PORT_ROLE}'
+        path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ports
+        error_handler: DISCARD_VALUE
     - uuid: 834ceaf337794357a16d89f408d75bec
       name: Intersight alarms
       type: DEPENDENT
       key: intersight.alarm.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      item_prototypes:
+      - uuid: 6dc0d58419ef4385b69f017060eed4eb
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
+        type: DEPENDENT
+        key: intersight.alarm.severity[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm severity
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: b6ba1bb2bb49468685633fb0e6d12397
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
+        type: DEPENDENT
+        key: intersight.alarm.ack[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm acknowledged
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 65271ab044064a19a4b60d3362f2cb5f
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
+        type: DEPENDENT
+        key: intersight.alarm.suppressed[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm suppressed
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      trigger_prototypes:
+      - uuid: 0b3bce055265455e8d780ba942ceac21
+        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: HIGH
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 23081ae8634041ad93c971d3f4d48dcd
+        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: WARNING
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 778dfc04e73547dd9abf1ab363349a3d
+        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: INFO
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      master_item:
+        key: intersight.raw
       lld_macro_paths:
       - lld_macro: '{#ALARM.CODE}'
         path: $.code
@@ -809,107 +940,6 @@ zabbix_export:
         parameters:
         - $.alarms
         error_handler: DISCARD_VALUE
-      item_prototypes:
-      - uuid: 6dc0d58419ef4385b69f017060eed4eb
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
-        type: DEPENDENT
-        key: intersight.alarm.severity[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm severity
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: b6ba1bb2bb49468685633fb0e6d12397
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
-        type: DEPENDENT
-        key: intersight.alarm.ack[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm acknowledged
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 65271ab044064a19a4b60d3362f2cb5f
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
-        type: DEPENDENT
-        key: intersight.alarm.suppressed[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm suppressed
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      trigger_prototypes:
-      - uuid: 0b3bce055265455e8d780ba942ceac21
-        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: HIGH
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 23081ae8634041ad93c971d3f4d48dcd
-        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: WARNING
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 778dfc04e73547dd9abf1ab363349a3d
-        expression: last(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Server by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Server by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Server by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: INFO
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
     tags:
     - tag: class
       value: hardware
@@ -1020,6 +1050,7 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
+      delay: '0'
       history: '0'
       value_type: TEXT
       trends: '0'
@@ -1033,14 +1064,14 @@ zabbix_export:
       name: 'Raw data: length'
       type: DEPENDENT
       key: intersight.raw.length
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
       preprocessing:
       - type: JAVASCRIPT
         parameters:
         - return value.length;
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1056,14 +1087,14 @@ zabbix_export:
       name: 'Alarms: critical'
       type: DEPENDENT
       key: intersight.alarms.critical
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1073,14 +1104,14 @@ zabbix_export:
       name: 'Alarms: warning'
       type: DEPENDENT
       key: intersight.alarms.warning
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1090,10 +1121,9 @@ zabbix_export:
       name: Model
       type: DEPENDENT
       key: intersight.model
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: MODEL
       preprocessing:
@@ -1104,6 +1134,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1113,10 +1145,9 @@ zabbix_export:
       name: Serial number
       type: DEPENDENT
       key: intersight.serial
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: SERIALNO_A
       preprocessing:
@@ -1127,6 +1158,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1136,15 +1169,16 @@ zabbix_export:
       name: 'Power: average'
       type: DEPENDENT
       key: intersight.power
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1154,15 +1188,16 @@ zabbix_export:
       name: 'Power: peak'
       type: DEPENDENT
       key: intersight.power.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_max_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1172,15 +1207,16 @@ zabbix_export:
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
       key: intersight.temp.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1190,15 +1226,16 @@ zabbix_export:
       name: 'Fans: lowest speed'
       type: DEPENDENT
       key: intersight.fan.min
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1208,15 +1245,16 @@ zabbix_export:
       name: 'Fans: highest speed'
       type: DEPENDENT
       key: intersight.fan.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1226,15 +1264,16 @@ zabbix_export:
       name: 'PSU: highest utilization'
       type: DEPENDENT
       key: intersight.psu.util.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1244,14 +1283,15 @@ zabbix_export:
       name: 'Network: errors in window'
       type: DEPENDENT
       key: intersight.net.errors
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.net_errors
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1263,8 +1303,8 @@ zabbix_export:
       key: intersight.energy.24h
       delay: 1h
       value_type: FLOAT
-      params: avg(//intersight.power,24h)*24
       units: Wh
+      params: avg(//intersight.power,24h)*24
       tags:
       - tag: class
         value: chassis
@@ -1274,15 +1314,16 @@ zabbix_export:
       name: 'Fans: smallest margin to lower critical speed'
       type: DEPENDENT
       key: intersight.fan.margin
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_margin_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1298,10 +1339,9 @@ zabbix_export:
       name: Operational state
       type: DEPENDENT
       key: intersight.oper.state
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       preprocessing:
       - type: JSONPATH
@@ -1311,6 +1351,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: chassis
@@ -1321,52 +1363,50 @@ zabbix_export:
       name: PSU discovery
       type: DEPENDENT
       key: intersight.psu.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      lld_macro_paths:
-      - lld_macro: '{#PSU}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.psus
-        error_handler: DISCARD_VALUE
       item_prototypes:
       - uuid: 7e61f8b4cc1a48e78e7c9462ab2a1f67
         name: 'PSU {#PSU}: utilization'
         type: DEPENDENT
         key: intersight.psu.util[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
+        trigger_prototypes:
+        - uuid: de5e46c663214eda8eecf2f8a0199674
+          expression: min(/Cisco Intersight Chassis by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
+          name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
+          priority: WARNING
+          description: 'Little headroom left: losing the other PSU could overload this one.'
       - uuid: 09a68e51cc064fb89ecf6de4d2c7a3d2
         name: 'PSU {#PSU}: output power'
         type: DEPENDENT
         key: intersight.psu.out[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].out_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
@@ -1376,36 +1416,36 @@ zabbix_export:
         name: 'PSU {#PSU}: input power'
         type: DEPENDENT
         key: intersight.psu.in[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].in_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
-      trigger_prototypes:
-      - uuid: de5e46c663214eda8eecf2f8a0199674
-        expression: min(/Cisco Intersight Chassis by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
-        name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
-        priority: WARNING
-        description: 'Little headroom left: losing the other PSU could overload this one.'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PSU}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.psus
+        error_handler: DISCARD_VALUE
     - uuid: 3306d252f46742428af27ff44fac5be3
       name: Network port discovery
       type: DEPENDENT
       key: intersight.port.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
-      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      enabled_lifetime_type: DISABLE_AFTER
-      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      delay: '0'
       filter:
         evaltype: AND
         conditions:
@@ -1420,30 +1460,24 @@ zabbix_export:
           value: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
           operator: NOT_MATCHES_REGEX
           formulaid: C
-      lld_macro_paths:
-      - lld_macro: '{#PORT_ROLE}'
-        path: $.role
-      - lld_macro: '{#PORT}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.ports
-        error_handler: DISCARD_VALUE
+      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
       item_prototypes:
       - uuid: 7e405270b353458c8fe8163bc940c58a
         name: 'Port {#PORT}: received'
         type: DEPENDENT
         key: intersight.port.rx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].rx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -1455,15 +1489,16 @@ zabbix_export:
         name: 'Port {#PORT}: transmitted'
         type: DEPENDENT
         key: intersight.port.tx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].tx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -1475,15 +1510,16 @@ zabbix_export:
         name: 'Port {#PORT}: link speed'
         type: DEPENDENT
         key: intersight.port.speed[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].speed_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -1495,44 +1531,55 @@ zabbix_export:
         name: 'Port {#PORT}: errors in window'
         type: DEPENDENT
         key: intersight.port.errors[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].errors.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: 7d1ff7c4b17a4409b66fb4da3dba631a
+          expression: min(/Cisco Intersight Chassis by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
+          name: 'Intersight: port {#PORT} has errors for 3 runs'
+          priority: WARNING
+          description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
       - uuid: 7d29f340a70c46fead304bcb61176cd8
         name: 'Port {#PORT}: bandwidth utilization'
         type: DEPENDENT
         key: intersight.port.util[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: 3dd24a59febf40bc95e5461dc15cbada
+          expression: min(/Cisco Intersight Chassis by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
+          name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
+          priority: WARNING
       - uuid: 7cf98f9d81d344e49500a32ce42f0aa1
         name: 'Port {#PORT}: link state'
         type: DEPENDENT
         key: intersight.port.up[{#PORT}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
+        delay: '0'
         valuemap:
           name: Link state
         preprocessing:
@@ -1540,37 +1587,143 @@ zabbix_export:
           parameters:
           - $.ports[?(@.name=='{#PORT}')].up.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
-      trigger_prototypes:
-      - uuid: 7d1ff7c4b17a4409b66fb4da3dba631a
-        expression: min(/Cisco Intersight Chassis by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
-        name: 'Intersight: port {#PORT} has errors for 3 runs'
-        priority: WARNING
-        description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
-      - uuid: 3dd24a59febf40bc95e5461dc15cbada
-        expression: min(/Cisco Intersight Chassis by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
-        name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
-        priority: WARNING
-      - uuid: df4cb1b34ce444c6948e602aa6c777a7
-        expression: last(/Cisco Intersight Chassis by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight Chassis by push/intersight.port.up[{#PORT}],24h)=1
-        name: 'Intersight: port {#PORT} link down'
-        priority: AVERAGE
-        description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
-        manual_close: 'YES'
+        trigger_prototypes:
+        - uuid: df4cb1b34ce444c6948e602aa6c777a7
+          expression: last(/Cisco Intersight Chassis by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight Chassis by push/intersight.port.up[{#PORT}],24h)=1
+          name: 'Intersight: port {#PORT} link down'
+          priority: AVERAGE
+          description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
+          manual_close: 'YES'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PORT_ROLE}'
+        path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ports
+        error_handler: DISCARD_VALUE
     - uuid: af4a44ec4a4941c692f502098c058691
       name: Intersight alarms
       type: DEPENDENT
       key: intersight.alarm.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      item_prototypes:
+      - uuid: 39e7155f293e48a78bb523381c56058d
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
+        type: DEPENDENT
+        key: intersight.alarm.severity[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm severity
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: bbd1b8d963754d0a82f54ce94fe09043
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
+        type: DEPENDENT
+        key: intersight.alarm.ack[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm acknowledged
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 3ad02bcebcd44e26b996e26dbbf57e15
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
+        type: DEPENDENT
+        key: intersight.alarm.suppressed[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm suppressed
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      trigger_prototypes:
+      - uuid: d6abcdb05d784871aeda0bbfffe09138
+        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: HIGH
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: a5bdc495d87647d7a4f065d141809c69
+        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: WARNING
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 87dd954342a74bd39f1975a8734ad75f
+        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: INFO
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      master_item:
+        key: intersight.raw
       lld_macro_paths:
       - lld_macro: '{#ALARM.CODE}'
         path: $.code
@@ -1585,107 +1738,6 @@ zabbix_export:
         parameters:
         - $.alarms
         error_handler: DISCARD_VALUE
-      item_prototypes:
-      - uuid: 39e7155f293e48a78bb523381c56058d
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
-        type: DEPENDENT
-        key: intersight.alarm.severity[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm severity
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: bbd1b8d963754d0a82f54ce94fe09043
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
-        type: DEPENDENT
-        key: intersight.alarm.ack[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm acknowledged
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 3ad02bcebcd44e26b996e26dbbf57e15
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
-        type: DEPENDENT
-        key: intersight.alarm.suppressed[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm suppressed
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      trigger_prototypes:
-      - uuid: d6abcdb05d784871aeda0bbfffe09138
-        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: HIGH
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: a5bdc495d87647d7a4f065d141809c69
-        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: WARNING
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 87dd954342a74bd39f1975a8734ad75f
-        expression: last(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight Chassis by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight Chassis by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight Chassis by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: INFO
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
     tags:
     - tag: class
       value: hardware
@@ -1802,6 +1854,7 @@ zabbix_export:
       name: Raw data (pushed by Intersight collector)
       type: TRAP
       key: intersight.raw
+      delay: '0'
       history: '0'
       value_type: TEXT
       trends: '0'
@@ -1815,14 +1868,14 @@ zabbix_export:
       name: 'Raw data: length'
       type: DEPENDENT
       key: intersight.raw.length
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       description: Length of the JSON received by "intersight.raw" (value.length in JavaScript preprocessing). Carries the "no data pushed" trigger, because "intersight.raw" keeps no history.
       preprocessing:
       - type: JAVASCRIPT
         parameters:
         - return value.length;
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1838,14 +1891,14 @@ zabbix_export:
       name: 'Alarms: critical'
       type: DEPENDENT
       key: intersight.alarms.critical
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_critical
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1855,14 +1908,14 @@ zabbix_export:
       name: 'Alarms: warning'
       type: DEPENDENT
       key: intersight.alarms.warning
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.raw
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarm_warning
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1872,10 +1925,9 @@ zabbix_export:
       name: Model
       type: DEPENDENT
       key: intersight.model
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: MODEL
       preprocessing:
@@ -1886,6 +1938,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1895,10 +1949,9 @@ zabbix_export:
       name: Serial number
       type: DEPENDENT
       key: intersight.serial
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: SERIALNO_A
       preprocessing:
@@ -1909,6 +1962,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1918,15 +1973,16 @@ zabbix_export:
       name: 'Power: average'
       type: DEPENDENT
       key: intersight.power
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1936,15 +1992,16 @@ zabbix_export:
       name: 'Power: peak'
       type: DEPENDENT
       key: intersight.power.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: W
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.power_max_w
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1954,15 +2011,16 @@ zabbix_export:
       name: 'Temperature: hottest sensor'
       type: DEPENDENT
       key: intersight.temp.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1972,15 +2030,16 @@ zabbix_export:
       name: 'Fans: lowest speed'
       type: DEPENDENT
       key: intersight.fan.min
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -1990,15 +2049,16 @@ zabbix_export:
       name: 'Fans: highest speed'
       type: DEPENDENT
       key: intersight.fan.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '!rpm'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.fan_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2008,15 +2068,16 @@ zabbix_export:
       name: 'PSU: highest utilization'
       type: DEPENDENT
       key: intersight.psu.util.max
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.psu_util_max
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2026,14 +2087,15 @@ zabbix_export:
       name: 'Network: errors in window'
       type: DEPENDENT
       key: intersight.net.errors
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.net_errors
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2045,8 +2107,8 @@ zabbix_export:
       key: intersight.energy.24h
       delay: 1h
       value_type: FLOAT
-      params: avg(//intersight.power,24h)*24
       units: Wh
+      params: avg(//intersight.power,24h)*24
       tags:
       - tag: class
         value: fi
@@ -2056,15 +2118,16 @@ zabbix_export:
       name: 'CPU: utilization'
       type: DEPENDENT
       key: intersight.cpu.util
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.cpu_util
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2079,15 +2142,16 @@ zabbix_export:
       name: 'Temperature: smallest margin to critical'
       type: DEPENDENT
       key: intersight.temp.margin
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: °C
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.temp_margin_min
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2103,15 +2167,16 @@ zabbix_export:
       name: 'Memory: utilization'
       type: DEPENDENT
       key: intersight.mem.util
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.raw
       units: '%'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.mem_util
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2126,10 +2191,9 @@ zabbix_export:
       name: Firmware
       type: DEPENDENT
       key: intersight.firmware
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 30d
+      value_type: CHAR
       trends: '0'
       inventory_link: SOFTWARE
       preprocessing:
@@ -2140,6 +2204,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2155,10 +2221,9 @@ zabbix_export:
       name: Management IP
       type: DEPENDENT
       key: intersight.mgmt.ip
-      value_type: CHAR
-      master_item:
-        key: intersight.raw
+      delay: '0'
       history: 7d
+      value_type: CHAR
       trends: '0'
       inventory_link: OOB_IP
       preprocessing:
@@ -2169,6 +2234,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1d
+      master_item:
+        key: intersight.raw
       tags:
       - tag: class
         value: fi
@@ -2179,52 +2246,50 @@ zabbix_export:
       name: PSU discovery
       type: DEPENDENT
       key: intersight.psu.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
-      lld_macro_paths:
-      - lld_macro: '{#PSU}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.psus
-        error_handler: DISCARD_VALUE
       item_prototypes:
       - uuid: 77934d36322e4252bab75c6ca2f3d716
         name: 'PSU {#PSU}: utilization'
         type: DEPENDENT
         key: intersight.psu.util[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
+        trigger_prototypes:
+        - uuid: b1954d98043d4c10841971f2098ab43e
+          expression: min(/Cisco Intersight FI by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
+          name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
+          priority: WARNING
+          description: 'Little headroom left: losing the other PSU could overload this one.'
       - uuid: 6764b038c362443db3d5d0e490999943
         name: 'PSU {#PSU}: output power'
         type: DEPENDENT
         key: intersight.psu.out[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].out_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
@@ -2234,36 +2299,36 @@ zabbix_export:
         name: 'PSU {#PSU}: input power'
         type: DEPENDENT
         key: intersight.psu.in[{#PSU}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: W
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.psus[?(@.name=='{#PSU}')].in_w.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: psu
         - tag: psu
           value: '{#PSU}'
-      trigger_prototypes:
-      - uuid: b1954d98043d4c10841971f2098ab43e
-        expression: min(/Cisco Intersight FI by push/intersight.psu.util[{#PSU}],15m)>{$INTERSIGHT.PSU.UTIL.WARN}
-        name: 'Intersight: PSU {#PSU} above {$INTERSIGHT.PSU.UTIL.WARN}% for 15m'
-        priority: WARNING
-        description: 'Little headroom left: losing the other PSU could overload this one.'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PSU}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.psus
+        error_handler: DISCARD_VALUE
     - uuid: f5330bc280c64b0ea32675f20abfd98a
       name: Network port discovery
       type: DEPENDENT
       key: intersight.port.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
-      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
-      enabled_lifetime_type: DISABLE_AFTER
-      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
+      delay: '0'
       filter:
         evaltype: AND
         conditions:
@@ -2278,30 +2343,24 @@ zabbix_export:
           value: '{$INTERSIGHT.PORT.ROLE.NOT_MATCHES}'
           operator: NOT_MATCHES_REGEX
           formulaid: C
-      lld_macro_paths:
-      - lld_macro: '{#PORT_ROLE}'
-        path: $.role
-      - lld_macro: '{#PORT}'
-        path: $.name
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.ports
-        error_handler: DISCARD_VALUE
+      lifetime: '{$INTERSIGHT.LLD.LOST.DELETE}'
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: '{$INTERSIGHT.LLD.LOST.DISABLE}'
       item_prototypes:
       - uuid: 2cf3e113b887404895fa985b34b28f34
         name: 'Port {#PORT}: received'
         type: DEPENDENT
         key: intersight.port.rx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].rx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -2313,15 +2372,16 @@ zabbix_export:
         name: 'Port {#PORT}: transmitted'
         type: DEPENDENT
         key: intersight.port.tx[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].tx_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -2333,15 +2393,16 @@ zabbix_export:
         name: 'Port {#PORT}: link speed'
         type: DEPENDENT
         key: intersight.port.speed[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: bps
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].speed_bps.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
@@ -2353,44 +2414,55 @@ zabbix_export:
         name: 'Port {#PORT}: errors in window'
         type: DEPENDENT
         key: intersight.port.errors[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].errors.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: 68f2e95adee342b3a1912bde43849902
+          expression: min(/Cisco Intersight FI by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
+          name: 'Intersight: port {#PORT} has errors for 3 runs'
+          priority: WARNING
+          description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
       - uuid: 6aaf6f8a65094b59be6472730ae82b90
         name: 'Port {#PORT}: bandwidth utilization'
         type: DEPENDENT
         key: intersight.port.util[{#PORT}]
+        delay: '0'
         value_type: FLOAT
-        master_item:
-          key: intersight.raw
         units: '%'
         preprocessing:
         - type: JSONPATH
           parameters:
           - $.ports[?(@.name=='{#PORT}')].util.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
+        trigger_prototypes:
+        - uuid: ba9f456d1c364adc983938b7d4f8126d
+          expression: min(/Cisco Intersight FI by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
+          name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
+          priority: WARNING
       - uuid: 4fdf0a86463f40638591d7b435810086
         name: 'Port {#PORT}: link state'
         type: DEPENDENT
         key: intersight.port.up[{#PORT}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
+        delay: '0'
         valuemap:
           name: Link state
         preprocessing:
@@ -2398,37 +2470,143 @@ zabbix_export:
           parameters:
           - $.ports[?(@.name=='{#PORT}')].up.first()
           error_handler: DISCARD_VALUE
+        master_item:
+          key: intersight.raw
         tags:
         - tag: component
           value: network
         - tag: port
           value: '{#PORT}'
-      trigger_prototypes:
-      - uuid: 68f2e95adee342b3a1912bde43849902
-        expression: min(/Cisco Intersight FI by push/intersight.port.errors[{#PORT}],#3)>{$INTERSIGHT.PORT.ERRORS.WARN}
-        name: 'Intersight: port {#PORT} has errors for 3 runs'
-        priority: WARNING
-        description: Sum of hw.errors_network_receive_all and hw.errors_network_transmit_all over the telemetry window.
-      - uuid: ba9f456d1c364adc983938b7d4f8126d
-        expression: min(/Cisco Intersight FI by push/intersight.port.util[{#PORT}],15m)>{$INTERSIGHT.PORT.UTIL.WARN}
-        name: 'Intersight: port {#PORT} bandwidth above {$INTERSIGHT.PORT.UTIL.WARN}% for 15m'
-        priority: WARNING
-      - uuid: 8798e921d5254db98f83813e6449555e
-        expression: last(/Cisco Intersight FI by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight FI by push/intersight.port.up[{#PORT}],24h)=1
-        name: 'Intersight: port {#PORT} link down'
-        priority: AVERAGE
-        description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
-        manual_close: 'YES'
+        trigger_prototypes:
+        - uuid: 8798e921d5254db98f83813e6449555e
+          expression: last(/Cisco Intersight FI by push/intersight.port.up[{#PORT}])=0 and max(/Cisco Intersight FI by push/intersight.port.up[{#PORT}],24h)=1
+          name: 'Intersight: port {#PORT} link down'
+          priority: AVERAGE
+          description: 'Fires only for links that were up during the last 24h, so unused ports stay silent. hw.network.up minimum over the window: a link down at least once reads as down.'
+          manual_close: 'YES'
+      master_item:
+        key: intersight.raw
+      lld_macro_paths:
+      - lld_macro: '{#PORT_ROLE}'
+        path: $.role
+      - lld_macro: '{#PORT}'
+        path: $.name
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ports
+        error_handler: DISCARD_VALUE
     - uuid: 4a808a370f7642b887a6ac5efc776bea
       name: Intersight alarms
       type: DEPENDENT
       key: intersight.alarm.discovery
-      master_item:
-        key: intersight.raw
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      item_prototypes:
+      - uuid: 25dc15d10ea44ad5bfdb12da7538c68c
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
+        type: DEPENDENT
+        key: intersight.alarm.severity[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm severity
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: f03d517103c44d3f80ebb29be088c168
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
+        type: DEPENDENT
+        key: intersight.alarm.ack[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm acknowledged
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: dd5ab2475437482f84489625f06ce0f1
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
+        type: DEPENDENT
+        key: intersight.alarm.suppressed[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm suppressed
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.raw
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      trigger_prototypes:
+      - uuid: cff248215e1e4bf1b782ae62789448d4
+        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: HIGH
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 2eb91b56a0c341bda987ae361035b470
+        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: WARNING
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 5dc70c1738fe4b11835f60e39c257a91
+        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: INFO
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      master_item:
+        key: intersight.raw
       lld_macro_paths:
       - lld_macro: '{#ALARM.CODE}'
         path: $.code
@@ -2443,107 +2621,6 @@ zabbix_export:
         parameters:
         - $.alarms
         error_handler: DISCARD_VALUE
-      item_prototypes:
-      - uuid: 25dc15d10ea44ad5bfdb12da7538c68c
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
-        type: DEPENDENT
-        key: intersight.alarm.severity[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm severity
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].severity.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: f03d517103c44d3f80ebb29be088c168
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
-        type: DEPENDENT
-        key: intersight.alarm.ack[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm acknowledged
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].ack.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: dd5ab2475437482f84489625f06ce0f1
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
-        type: DEPENDENT
-        key: intersight.alarm.suppressed[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.raw
-        valuemap:
-          name: Intersight alarm suppressed
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      trigger_prototypes:
-      - uuid: cff248215e1e4bf1b782ae62789448d4
-        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: HIGH
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 2eb91b56a0c341bda987ae361035b470
-        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: WARNING
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 5dc70c1738fe4b11835f60e39c257a91
-        expression: last(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight FI by push/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight FI by push/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight FI by push/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: INFO
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
     tags:
     - tag: class
       value: hardware
@@ -2658,7 +2735,6 @@ zabbix_export:
       history: '0'
       value_type: TEXT
       trends: '0'
-      timeout: 120s
       params: |
         // Generated from src/collector.js by tools/generate_templates.py: comments stripped
         // to fit the 65535-character limit of Zabbix scripts. Edit the source, not this copy.
@@ -3965,6 +4041,8 @@ zabbix_export:
             models: inventoryComplete ? listDistinctModels(allDevices) : undefined,
             platform_alarms: (platformAlarms === null || !inventoryComplete) ? undefined : platformAlarms
         });
+      description: Inventory + telemetry from Intersight, pushes per-device JSON to discovered hosts. History disabled on purpose (large JSON); use the item Test button to debug.
+      timeout: 120s
       parameters:
       - name: alarm_cleared_window
         value: '{$INTERSIGHT.ALARM.CLEARED.WINDOW}'
@@ -3996,7 +4074,6 @@ zabbix_export:
         value: '{$ZABBIX.API.TOKEN}'
       - name: zbx_url
         value: '{$ZABBIX.API.URL}'
-      description: Inventory + telemetry from Intersight, pushes per-device JSON to discovered hosts. History disabled on purpose (large JSON); use the item Test button to debug.
       tags:
       - tag: component
         value: raw
@@ -4004,14 +4081,14 @@ zabbix_export:
       name: 'API: calls per run'
       type: DEPENDENT
       key: intersight.api.calls
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.calls
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4025,14 +4102,14 @@ zabbix_export:
       name: 'API: errors per run'
       type: DEPENDENT
       key: intersight.api.errors
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.errors.length()
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4046,11 +4123,10 @@ zabbix_export:
       name: 'API: last errors'
       type: DEPENDENT
       key: intersight.api.errors.text
+      delay: '0'
+      history: 7d
       value_type: TEXT
       trends: '0'
-      history: 7d
-      master_item:
-        key: intersight.collect
       preprocessing:
       - type: JAVASCRIPT
         parameters:
@@ -4058,6 +4134,8 @@ zabbix_export:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
         - 1h
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4065,15 +4143,16 @@ zabbix_export:
       name: 'API: run duration'
       type: DEPENDENT
       key: intersight.api.run.time
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.collect
       units: s
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.duration_s
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4087,15 +4166,16 @@ zabbix_export:
       name: 'API: signing time (hs2019)'
       type: DEPENDENT
       key: intersight.api.sign.time
+      delay: '0'
       value_type: FLOAT
-      master_item:
-        key: intersight.collect
       units: s
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.sign_s
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4103,15 +4183,15 @@ zabbix_export:
       name: 'API: largest pushed value'
       type: DEPENDENT
       key: intersight.api.push.max.bytes
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       units: B
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.max_push_bytes
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4119,15 +4199,16 @@ zabbix_export:
       name: 'API: device of the largest pushed value'
       type: DEPENDENT
       key: intersight.api.push.max.moid
+      delay: '0'
       value_type: CHAR
-      master_item:
-        key: intersight.collect
       trends: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.api.max_push_moid
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4135,14 +4216,14 @@ zabbix_export:
       name: 'Push: values accepted'
       type: DEPENDENT
       key: intersight.push.sent
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.push.sent
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4150,14 +4231,14 @@ zabbix_export:
       name: 'Push: values rejected'
       type: DEPENDENT
       key: intersight.push.failed
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.push.failed
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: health
@@ -4171,14 +4252,14 @@ zabbix_export:
       name: 'Count: servers'
       type: DEPENDENT
       key: intersight.count.servers
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.counts.servers
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: inventory
@@ -4186,14 +4267,14 @@ zabbix_export:
       name: 'Count: chassis'
       type: DEPENDENT
       key: intersight.count.chassis
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.counts.chassis
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: inventory
@@ -4201,14 +4282,14 @@ zabbix_export:
       name: 'Count: fabric interconnects'
       type: DEPENDENT
       key: intersight.count.fi
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.counts.fi
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: inventory
@@ -4216,14 +4297,14 @@ zabbix_export:
       name: 'Alarms (unacknowledged): critical'
       type: DEPENDENT
       key: intersight.alarms.total.critical
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarms.critical
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: alarms
@@ -4231,14 +4312,14 @@ zabbix_export:
       name: 'Alarms (unacknowledged): warning'
       type: DEPENDENT
       key: intersight.alarms.total.warning
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarms.warning
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: alarms
@@ -4246,14 +4327,14 @@ zabbix_export:
       name: 'Alarms (unacknowledged): info'
       type: DEPENDENT
       key: intersight.alarms.total.info
-      value_type: UNSIGNED
-      master_item:
-        key: intersight.collect
+      delay: '0'
       preprocessing:
       - type: JSONPATH
         parameters:
         - $.alarms.info
         error_handler: DISCARD_VALUE
+      master_item:
+        key: intersight.collect
       tags:
       - tag: component
         value: alarms
@@ -4263,8 +4344,8 @@ zabbix_export:
       key: intersight.total.power[Servers]
       delay: 5m
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.power?[group="Intersight/Servers"]))
       units: W
+      params: sum(last_foreach(/*/intersight.power?[group="Intersight/Servers"]))
       tags:
       - tag: component
         value: aggregate
@@ -4274,8 +4355,8 @@ zabbix_export:
       key: intersight.total.energy.24h[Servers]
       delay: 1h
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/Servers"]))
       units: Wh
+      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/Servers"]))
       tags:
       - tag: component
         value: aggregate
@@ -4285,8 +4366,8 @@ zabbix_export:
       key: intersight.total.cost[Servers]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[Servers])*{$INTERSIGHT.ENERGY.PRICE}/1000
       units: '!EUR'
+      params: last(//intersight.total.energy.24h[Servers])*{$INTERSIGHT.ENERGY.PRICE}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4296,8 +4377,8 @@ zabbix_export:
       key: intersight.total.co2.24h[Servers]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[Servers])*{$INTERSIGHT.CO2.G.KWH}/1000
       units: g
+      params: last(//intersight.total.energy.24h[Servers])*{$INTERSIGHT.CO2.G.KWH}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4307,8 +4388,8 @@ zabbix_export:
       key: intersight.total.power[Chassis]
       delay: 5m
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.power?[group="Intersight/Chassis"]))
       units: W
+      params: sum(last_foreach(/*/intersight.power?[group="Intersight/Chassis"]))
       tags:
       - tag: component
         value: aggregate
@@ -4318,8 +4399,8 @@ zabbix_export:
       key: intersight.total.energy.24h[Chassis]
       delay: 1h
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/Chassis"]))
       units: Wh
+      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/Chassis"]))
       tags:
       - tag: component
         value: aggregate
@@ -4329,8 +4410,8 @@ zabbix_export:
       key: intersight.total.cost[Chassis]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[Chassis])*{$INTERSIGHT.ENERGY.PRICE}/1000
       units: '!EUR'
+      params: last(//intersight.total.energy.24h[Chassis])*{$INTERSIGHT.ENERGY.PRICE}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4340,8 +4421,8 @@ zabbix_export:
       key: intersight.total.co2.24h[Chassis]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[Chassis])*{$INTERSIGHT.CO2.G.KWH}/1000
       units: g
+      params: last(//intersight.total.energy.24h[Chassis])*{$INTERSIGHT.CO2.G.KWH}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4351,8 +4432,8 @@ zabbix_export:
       key: intersight.total.power[FI]
       delay: 5m
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.power?[group="Intersight/FI"]))
       units: W
+      params: sum(last_foreach(/*/intersight.power?[group="Intersight/FI"]))
       tags:
       - tag: component
         value: aggregate
@@ -4362,8 +4443,8 @@ zabbix_export:
       key: intersight.total.energy.24h[FI]
       delay: 1h
       value_type: FLOAT
-      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/FI"]))
       units: Wh
+      params: sum(last_foreach(/*/intersight.energy.24h?[group="Intersight/FI"]))
       tags:
       - tag: component
         value: aggregate
@@ -4373,8 +4454,8 @@ zabbix_export:
       key: intersight.total.cost[FI]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[FI])*{$INTERSIGHT.ENERGY.PRICE}/1000
       units: '!EUR'
+      params: last(//intersight.total.energy.24h[FI])*{$INTERSIGHT.ENERGY.PRICE}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4384,8 +4465,8 @@ zabbix_export:
       key: intersight.total.co2.24h[FI]
       delay: 1h
       value_type: FLOAT
-      params: last(//intersight.total.energy.24h[FI])*{$INTERSIGHT.CO2.G.KWH}/1000
       units: g
+      params: last(//intersight.total.energy.24h[FI])*{$INTERSIGHT.CO2.G.KWH}/1000
       tags:
       - tag: component
         value: aggregate
@@ -4394,26 +4475,10 @@ zabbix_export:
       name: Servers discovery
       type: DEPENDENT
       key: intersight.servers.discovery
-      master_item:
-        key: intersight.collect
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
-      lld_macro_paths:
-      - lld_macro: '{#APPLIANCE}'
-        path: $.appliance
-      - lld_macro: '{#MODEL}'
-        path: $.model
-      - lld_macro: '{#MOID}'
-        path: $.moid
-      - lld_macro: '{#NAME}'
-        path: $.display
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.servers
-        error_handler: DISCARD_VALUE
       host_prototypes:
       - uuid: fec67a0802624bb49fe2f1d3e17b0f8c
         host: intersight-{#MOID}
@@ -4433,16 +4498,8 @@ zabbix_export:
           value: server
         - tag: intersight.model
           value: '{#MODEL}'
-    - uuid: 32a48785c23d439ba40838f80d58fd1e
-      name: Chassis discovery
-      type: DEPENDENT
-      key: intersight.chassis.discovery
       master_item:
         key: intersight.collect
-      lifetime_type: DELETE_AFTER
-      lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
-      enabled_lifetime_type: DISABLE_AFTER
-      enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       lld_macro_paths:
       - lld_macro: '{#APPLIANCE}'
         path: $.appliance
@@ -4455,8 +4512,16 @@ zabbix_export:
       preprocessing:
       - type: JSONPATH
         parameters:
-        - $.chassis
+        - $.servers
         error_handler: DISCARD_VALUE
+    - uuid: 32a48785c23d439ba40838f80d58fd1e
+      name: Chassis discovery
+      type: DEPENDENT
+      key: intersight.chassis.discovery
+      delay: '0'
+      lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       host_prototypes:
       - uuid: 658cc0174ba546e9a44ef9bdf982635c
         host: intersight-{#MOID}
@@ -4476,16 +4541,8 @@ zabbix_export:
           value: chassis
         - tag: intersight.model
           value: '{#MODEL}'
-    - uuid: ee0254996a90453eb2113a35505aaac6
-      name: Fabric Interconnects discovery
-      type: DEPENDENT
-      key: intersight.fi.discovery
       master_item:
         key: intersight.collect
-      lifetime_type: DELETE_AFTER
-      lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
-      enabled_lifetime_type: DISABLE_AFTER
-      enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       lld_macro_paths:
       - lld_macro: '{#APPLIANCE}'
         path: $.appliance
@@ -4498,8 +4555,16 @@ zabbix_export:
       preprocessing:
       - type: JSONPATH
         parameters:
-        - $.fis
+        - $.chassis
         error_handler: DISCARD_VALUE
+    - uuid: ee0254996a90453eb2113a35505aaac6
+      name: Fabric Interconnects discovery
+      type: DEPENDENT
+      key: intersight.fi.discovery
+      delay: '0'
+      lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
       host_prototypes:
       - uuid: 750d91bb6ebd4505b1b1b42a7b8fedab
         host: intersight-{#MOID}
@@ -4519,28 +4584,30 @@ zabbix_export:
           value: fi
         - tag: intersight.model
           value: '{#MODEL}'
+      master_item:
+        key: intersight.collect
+      lld_macro_paths:
+      - lld_macro: '{#APPLIANCE}'
+        path: $.appliance
+      - lld_macro: '{#MODEL}'
+        path: $.model
+      - lld_macro: '{#MOID}'
+        path: $.moid
+      - lld_macro: '{#NAME}'
+        path: $.display
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.fis
+        error_handler: DISCARD_VALUE
     - uuid: af2fb7791674486489fc011a4999f733
       name: Models discovery (aggregates per type)
       type: DEPENDENT
       key: intersight.models.discovery
-      master_item:
-        key: intersight.collect
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'
-      lld_macro_paths:
-      - lld_macro: '{#CLASS}'
-        path: $.class
-      - lld_macro: '{#GROUP}'
-        path: $.group
-      - lld_macro: '{#MODEL}'
-        path: $.model
-      preprocessing:
-      - type: JSONPATH
-        parameters:
-        - $.models
-        error_handler: DISCARD_VALUE
       item_prototypes:
       - uuid: 4a654a9694024f43a72e3ef8622882d6
         name: '{#CLASS} {#MODEL}: power sum'
@@ -4548,8 +4615,8 @@ zabbix_export:
         key: intersight.model.power.sum[{#CLASS},{#MODEL}]
         delay: 5m
         value_type: FLOAT
-        params: sum(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
+        params: sum(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4563,8 +4630,8 @@ zabbix_export:
         key: intersight.model.power.avg[{#CLASS},{#MODEL}]
         delay: 5m
         value_type: FLOAT
-        params: avg(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
+        params: avg(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4578,8 +4645,8 @@ zabbix_export:
         key: intersight.model.power.min[{#CLASS},{#MODEL}]
         delay: 5m
         value_type: FLOAT
-        params: min(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
+        params: min(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4593,8 +4660,8 @@ zabbix_export:
         key: intersight.model.power.max[{#CLASS},{#MODEL}]
         delay: 5m
         value_type: FLOAT
-        params: max(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         units: W
+        params: max(last_foreach(/*/intersight.power?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4622,8 +4689,8 @@ zabbix_export:
         key: intersight.model.energy.24h[{#CLASS},{#MODEL}]
         delay: 1h
         value_type: FLOAT
-        params: sum(last_foreach(/*/intersight.energy.24h?[group="{#GROUP}"]))
         units: Wh
+        params: sum(last_foreach(/*/intersight.energy.24h?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4637,8 +4704,8 @@ zabbix_export:
         key: intersight.model.cost[{#CLASS},{#MODEL}]
         delay: 1h
         value_type: FLOAT
-        params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.ENERGY.PRICE}/1000
         units: '!EUR'
+        params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.ENERGY.PRICE}/1000
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4652,8 +4719,8 @@ zabbix_export:
         key: intersight.model.co2.24h[{#CLASS},{#MODEL}]
         delay: 1h
         value_type: FLOAT
-        params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.CO2.G.KWH}/1000
         units: g
+        params: last(//intersight.model.energy.24h[{#CLASS},{#MODEL}])*{$INTERSIGHT.CO2.G.KWH}/1000
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4667,8 +4734,8 @@ zabbix_export:
         key: intersight.model.temp.max[{#CLASS},{#MODEL}]
         delay: 5m
         value_type: FLOAT
-        params: max(last_foreach(/*/intersight.temp.max?[group="{#GROUP}"]))
         units: °C
+        params: max(last_foreach(/*/intersight.temp.max?[group="{#GROUP}"]))
         tags:
         - tag: class
           value: '{#CLASS}'
@@ -4676,16 +4743,131 @@ zabbix_export:
           value: aggregate
         - tag: model
           value: '{#MODEL}'
+      master_item:
+        key: intersight.collect
+      lld_macro_paths:
+      - lld_macro: '{#CLASS}'
+        path: $.class
+      - lld_macro: '{#GROUP}'
+        path: $.group
+      - lld_macro: '{#MODEL}'
+        path: $.model
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.models
+        error_handler: DISCARD_VALUE
     - uuid: 524e6c40626d4aad8d5cad9d82a69f29
       name: Intersight alarms
       type: DEPENDENT
       key: intersight.alarm.discovery
-      master_item:
-        key: intersight.collect
-      lifetime_type: DELETE_AFTER
+      delay: '0'
       lifetime: '{$INTERSIGHT.ALARM.LOST.DELETE}'
       enabled_lifetime_type: DISABLE_AFTER
       enabled_lifetime: '{$INTERSIGHT.ALARM.LOST.DISABLE}'
+      item_prototypes:
+      - uuid: d6a43fc7d2e242f9b3e88c8b7cc52a0f
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
+        type: DEPENDENT
+        key: intersight.alarm.severity[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm severity
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].severity.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.collect
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: a1d6ee541df744009ae9bdef2bc6b049
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
+        type: DEPENDENT
+        key: intersight.alarm.ack[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm acknowledged
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].ack.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.collect
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: 320f13c90a524843b955ce2da55972c8
+        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
+        type: DEPENDENT
+        key: intersight.alarm.suppressed[{#ALARM.ID}]
+        delay: '0'
+        valuemap:
+          name: Intersight alarm suppressed
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: intersight.collect
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      trigger_prototypes:
+      - uuid: d88bbc70264d4e0186c0d9e21bbe59d9
+        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: HIGH
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: c85839bcf51f478581bf18cf399b5038
+        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: WARNING
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      - uuid: a417f95d4b234c2e8694bf7b5861bb57
+        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
+        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
+        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
+        priority: INFO
+        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
+        tags:
+        - tag: alarm-code
+          value: '{#ALARM.CODE}'
+        - tag: component
+          value: alarm
+      master_item:
+        key: intersight.collect
       lld_macro_paths:
       - lld_macro: '{#ALARM.CODE}'
         path: $.code
@@ -4700,107 +4882,6 @@ zabbix_export:
         parameters:
         - $.platform_alarms
         error_handler: DISCARD_VALUE
-      item_prototypes:
-      - uuid: d6a43fc7d2e242f9b3e88c8b7cc52a0f
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: severity'
-        type: DEPENDENT
-        key: intersight.alarm.severity[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.collect
-        valuemap:
-          name: Intersight alarm severity
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].severity.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: a1d6ee541df744009ae9bdef2bc6b049
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: acknowledged'
-        type: DEPENDENT
-        key: intersight.alarm.ack[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.collect
-        valuemap:
-          name: Intersight alarm acknowledged
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].ack.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: 320f13c90a524843b955ce2da55972c8
-        name: 'Alarm {#ALARM.NAME} on {#ALARM.TARGET}: suppressed'
-        type: DEPENDENT
-        key: intersight.alarm.suppressed[{#ALARM.ID}]
-        value_type: UNSIGNED
-        master_item:
-          key: intersight.collect
-        valuemap:
-          name: Intersight alarm suppressed
-        preprocessing:
-        - type: JSONPATH
-          parameters:
-          - $.platform_alarms[?(@.id=='{#ALARM.ID}')].suppressed.first()
-          error_handler: DISCARD_VALUE
-        - type: DISCARD_UNCHANGED_HEARTBEAT
-          parameters:
-          - 1h
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      trigger_prototypes:
-      - uuid: d88bbc70264d4e0186c0d9e21bbe59d9
-        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=3 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: HIGH
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: c85839bcf51f478581bf18cf399b5038
-        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=2 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: WARNING
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
-      - uuid: a417f95d4b234c2e8694bf7b5861bb57
-        expression: last(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}])=1 and last(/Cisco Intersight by API/intersight.alarm.ack[{#ALARM.ID}])>=0 and last(/Cisco Intersight by API/intersight.alarm.suppressed[{#ALARM.ID}])>=0 and nodata(/Cisco Intersight by API/intersight.alarm.severity[{#ALARM.ID}],{$INTERSIGHT.ALARM.NODATA})=0
-        name: 'Intersight alarm: {#ALARM.NAME} on {#ALARM.TARGET}'
-        priority: INFO
-        opdata: 'Acknowledged in Intersight: {ITEM.LASTVALUE2}, suppressed: {ITEM.LASTVALUE3}'
-        description: Mirror of Intersight alarm {#ALARM.ID} (code {#ALARM.CODE}). Acknowledging or suppressing it in Intersight keeps the problem open; only Cleared closes it. Nothing done here is sent to Intersight.
-        tags:
-        - tag: alarm-code
-          value: '{#ALARM.CODE}'
-        - tag: component
-          value: alarm
     tags:
     - tag: class
       value: hardware
@@ -4826,11 +4907,10 @@ zabbix_export:
       value: hs2019
       description: hs2019 = API key v3 (EC P-256, ECDSA in pure JS). rsa = API key v2. oauth = OAuth2 client credentials.
     - macro: '{$INTERSIGHT.CLIENT_ID}'
-      value: ''
       description: OAuth2 client ID (app registration with client_credentials grant).
     - macro: '{$INTERSIGHT.CLIENT_SECRET}'
-      description: OAuth2 client secret.
       type: SECRET_TEXT
+      description: OAuth2 client secret.
     - macro: '{$INTERSIGHT.CO2.G.KWH}'
       value: '0'
       description: Grid carbon intensity in gCO2/kWh. To fill in.
@@ -4856,20 +4936,19 @@ zabbix_export:
       value: 1h
       description: 'Servers, chassis, FIs and models no longer reported: discovered hosts and model items disabled after this long. Must be shorter than {$INTERSIGHT.HOST.LOST.DELETE} (Zabbix 7.0 "Low-level discovery").'
     - macro: '{$INTERSIGHT.KEY_ID}'
-      value: ''
       description: API key ID (hs2019 or rsa).
     - macro: '{$INTERSIGHT.PERCENT.SCALE}'
       value: '100'
       description: Multiplier turning raw utilizations into %. Intersight stores them as 0-1 ratios (checked in the raw data), although its doc says "%". Set 1 only if a future version returns 0-100.
     - macro: '{$INTERSIGHT.SECRET}'
-      description: 'Private key (EC for hs2019, RSA for rsa): full PEM with literal \n, or base64 body on one line.'
       type: SECRET_TEXT
+      description: 'Private key (EC for hs2019, RSA for rsa): full PEM with literal \n, or base64 body on one line.'
     - macro: '{$INTERSIGHT.WINDOW}'
       value: '10'
       description: 'Telemetry window in minutes. Default for the Advantage tier (collection every minute). Essentials and UMM collect every 10 minutes: set 30.'
     - macro: '{$ZABBIX.API.TOKEN}'
-      description: API token of a dedicated user with read access to Intersight/* groups.
       type: SECRET_TEXT
+      description: API token of a dedicated user with read access to Intersight/* groups.
     - macro: '{$ZABBIX.API.URL}'
       value: https://zabbix.example.com/api_jsonrpc.php
       description: Zabbix API URL used by history.push.
