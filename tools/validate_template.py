@@ -374,12 +374,21 @@ class ZabbixSchema:
             return {text}, index + 1
         return ('unknown', text), index + 1
 
-    def _array(self, tokens, index):
-        result, position = {}, 0
+    def _array(self, tokens, index, list_if_no_key=False):
+        """PHP array literal -> dict (key -> element); a list if list_if_no_key and no key is written."""
+        result, position, keyed = {}, 0, False
         while tokens[index] != ('sym', ']'):
             first, index = self._value(tokens, index)
             if tokens[index] == ('sym', '=>'):
-                key, (element, index) = first, self._value(tokens, index + 1)
+                keyed = True
+                if first == 'export_default' and tokens[index + 1] == ('sym', '['):
+                    # Written as is by the export: [''] is the YAML list of one empty string
+                    # (C70XmlValidator.php, "else" branch of the "parameters" rule of a step).
+                    key, (element, index) = first, self._array(tokens, index + 2, list_if_no_key=True)
+                    if tokens[index] in (('sym', '|'), ('sym', '+')):
+                        raise ValueError('Zabbix schema: export_default array combined with ' + tokens[index][1])
+                else:
+                    key, (element, index) = first, self._value(tokens, index + 1)
             else:
                 key, element = position, first
             if isinstance(key, int):
@@ -387,7 +396,7 @@ class ZabbixSchema:
             result[key] = element
             if tokens[index] == ('sym', ','):
                 index += 1
-        return result, index + 1
+        return (list(result.values()) if list_if_no_key and not keyed else result), index + 1
 
 
 def _flags(rule):
@@ -588,8 +597,23 @@ def export_form_self_test_problems(schema):
     def zabbix_active_item(item, prototype, rule):
         item['type'], item['delay'] = 'ZABBIX_ACTIVE', '5m'   # delay rule of this type is a PHP closure
 
+    # DISCARD_UNCHANGED is not in PREPROCESSING_STEP_TYPE_PARAMS: its "parameters" rule is the "else"
+    # branch, XML_IGNORE_TAG with export_default [''] (a list of one empty string, as exported).
+    def discard_unchanged_step(parameters):
+        def change(item, prototype, rule):
+            step = {'type': 'DISCARD_UNCHANGED'}
+            if parameters is not None:
+                step['parameters'] = parameters
+            item['preprocessing'] = [step]
+        return change
+
     cases = [
         ('correct template', template(), None),
+        ("step without parameters rule, parameters ['']", template(c=discard_unchanged_step([''])), None),
+        ("step without parameters rule, parameters {0: ''}", template(c=discard_unchanged_step({0: ''})),
+         'must be written as the export writes it'),
+        ('step without parameters rule, parameters missing', template(c=discard_unchanged_step(None)),
+         'must be written as the export writes it'),
         ('single-item trigger prototype under its rule', template(c=move_trigger_to_rule), 'is on one item'),
         ('field equal to its default', template(c=add_default_value_type), 'equal to its default'),
         ('export_default field missing', template(c=remove_delay), 'must be written as the export writes it'),

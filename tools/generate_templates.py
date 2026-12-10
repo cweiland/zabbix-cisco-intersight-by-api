@@ -1081,13 +1081,23 @@ class PhpSchemaReader:
             return frozenset([text])
         return PhpUnevaluated(text)
 
-    def array(self):
-        result, next_index = {}, 0
+    def array(self, positional_as_list=False):
+        """A PHP array literal as a dict; as a list when positional_as_list and no key is explicit."""
+        result, next_index, explicit_keys = {}, 0, False
         while self.peek() != ']':
             first = self.expression()
             if self.peek() == '=>':
                 self.take()
-                key, value = first, self.expression()
+                explicit_keys = True
+                if first == 'export_default' and self.peek() == '[':
+                    # export_default is written as is by the export: ['parameter'] is a YAML list
+                    # (C70XmlValidator.php, "else" branch of the "parameters" rule of a step).
+                    self.take()
+                    key, value = first, self.array(positional_as_list=True)
+                    if self.peek() in ('|', '+'):
+                        raise SystemExit('Zabbix schema: export_default array combined with %r' % self.peek())
+                else:
+                    key, value = first, self.expression()
             else:
                 key, value = next_index, first
             if isinstance(key, int):
@@ -1096,7 +1106,7 @@ class PhpSchemaReader:
             if self.peek() == ',':
                 self.take()
         self.take(']')
-        return result
+        return list(result.values()) if positional_as_list and not explicit_keys else result
 
 
 def php_loose_equal(first, second):
@@ -1288,6 +1298,36 @@ def place_single_item_trigger_prototypes(template):
             rule.pop('trigger_prototypes', None)
 
 
+def export_form_self_test(export_form):
+    """Run before the template is written; stops the generation (file not written) on failure.
+
+    A step whose type is not in PREPROCESSING_STEP_TYPE_PARAMS (here DISCARD_UNCHANGED) takes the
+    "else" branch of the "parameters" rule of C70XmlValidator.php: XML_IGNORE_TAG with
+    export_default [''], which the export writes as a list of one empty string. Checked on an
+    in-memory template, independently of tools/validate_template.py.
+    """
+    def item_with_step(parameters):
+        step = {'type': 'DISCARD_UNCHANGED'}
+        if parameters is not None:
+            step['parameters'] = parameters
+        return {'uuid': 'u', 'template': 'T', 'name': 'T', 'groups': [{'name': 'G'}],
+                'items': [{'uuid': 'i', 'name': 'I', 'type': 'TRAP', 'key': 'k', 'preprocessing': [step]}]}
+
+    expected_yaml = "- type: DISCARD_UNCHANGED\n  parameters:\n  - ''\n"
+    for parameters in (None, ['']):
+        steps = export_form.template(item_with_step(parameters))['items'][0]['preprocessing']
+        written = yaml.dump(steps, sort_keys=False, allow_unicode=True, width=1000, default_flow_style=False)
+        if written != expected_yaml:
+            raise SystemExit('Generator self-test: DISCARD_UNCHANGED step with parameters %r written as %r, '
+                             'expected %r' % (parameters, written, expected_yaml))
+    try:
+        export_form.template(item_with_step({0: ''}))
+    except SystemExit:
+        pass
+    else:
+        raise SystemExit("Generator self-test: DISCARD_UNCHANGED step with parameters {0: ''} accepted")
+
+
 script = strip_comments(open(os.path.join(ROOT, 'src', 'collector.js')).read())
 export = {'zabbix_export': {
     'version': '7.0',
@@ -1301,6 +1341,7 @@ export = {'zabbix_export': {
     ],
 }}
 export_form = ExportForm(PhpSchemaReader())
+export_form_self_test(export_form)
 for index, exported_template in enumerate(export['zabbix_export']['templates']):
     place_single_item_trigger_prototypes(exported_template)
     sort_export_lists(exported_template)
