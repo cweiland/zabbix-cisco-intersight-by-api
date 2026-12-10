@@ -46,7 +46,8 @@ for (const template of DEVICE_TEMPLATES) {
     rawItem.includes('\n      value_type: TEXT\n') && !rawItem.includes('triggers:'));
 
   check(`${template.name}: intersight.raw.length is DEPENDENT on intersight.raw, UNSIGNED, JavaScript "return value.length;"`,
-    lengthItem.includes('\n      type: DEPENDENT\n') && lengthItem.includes('\n      value_type: UNSIGNED\n') &&
+    // UNSIGNED is the default value_type (C70XmlValidator.php): not written, as in the export.
+    lengthItem.includes('\n      type: DEPENDENT\n') && !lengthItem.includes('\n      value_type: ') &&
     lengthItem.includes('\n      master_item:\n        key: intersight.raw\n') &&
     lengthItem.includes('\n      - type: JAVASCRIPT\n        parameters:\n        - return value.length;\n') &&
     !lengthItem.includes('DISCARD_UNCHANGED') && !lengthItem.includes('\n      history:') &&

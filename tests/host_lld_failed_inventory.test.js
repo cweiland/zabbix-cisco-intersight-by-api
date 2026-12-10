@@ -133,12 +133,14 @@ const yaml = fs.readFileSync(path.join(__dirname, '..', 'templates', 'zbx_inters
 const templateBlocks = yaml.split(/\n  - uuid: \w+\n    template: /).slice(1);
 const blockOf = name => templateBlocks.find(block => block.startsWith(name + '\n')) || '';
 const parentBlock = blockOf('Cisco Intersight by API');
-// Text of one discovery rule: from its "name:" line to the next rule ("    - uuid:") or the end.
+// Text of one discovery rule, newline included: from its "name:" line to the next line indented by
+// 4 spaces (next rule "    - uuid:" or next template section) or the end.
 const ruleBlock = ruleName => {
   const start = parentBlock.indexOf('      name: ' + ruleName + '\n');
   if (start < 0) return '';
-  const end = parentBlock.indexOf('\n    - uuid: ', start);
-  return end < 0 ? parentBlock.slice(start) : parentBlock.slice(start, end);
+  const lines = parentBlock.slice(start).split('\n');
+  const end = lines.findIndex((line, index) => index > 0 && !line.startsWith('     '));
+  return (end < 0 ? lines : lines.slice(0, end)).join('\n') + '\n';
 };
 const macroValue = (name, block = parentBlock) => {
   const start = block.indexOf("macro: '{$" + name + "}'\n");
@@ -150,8 +152,9 @@ const durationSeconds = text => {
   const match = /^(\d+)([smhdw]?)$/.exec(text || '');
   return match ? +match[1] * { '': 1, s: 1, m: 60, h: 3600, d: 86400, w: 604800 }[match[2]] : NaN;
 };
+// lifetime_type DELETE_AFTER is the default of the Zabbix 7.0 schema (C70XmlValidator.php): like the
+// export, the template does not write it (tools/validate_template.py checks the export form).
 const EXPECTED_LIFETIME_LINES = [
-  '      lifetime_type: DELETE_AFTER',
   "      lifetime: '{$INTERSIGHT.HOST.LOST.DELETE}'",
   '      enabled_lifetime_type: DISABLE_AFTER',
   "      enabled_lifetime: '{$INTERSIGHT.HOST.LOST.DISABLE}'"
@@ -162,17 +165,19 @@ for (const [ruleName, listPath] of [['Servers discovery', '$.servers'], ['Chassi
   const rule = ruleBlock(ruleName);
   // Lost-resource fields of the rule itself (6 spaces), not of its prototypes.
   const lifetimeLines = rule.split('\n').filter(line => /^ {6}(enabled_)?lifetime(_type)?: /.test(line));
-  check(`${ruleName}: exactly the four lost-resource fields, one macro each`,
+  check(`${ruleName}: lost-resource fields (lifetime_type at its default DELETE_AFTER), one macro each`,
     JSON.stringify(lifetimeLines) === JSON.stringify(EXPECTED_LIFETIME_LINES));
-  // The rule's single JSONPath step, with DISCARD_VALUE and no custom value, followed by the next
-  // rule field (6 spaces then a letter: not a second step "- type", not error_handler_params).
+  // The rule's single JSONPath step, with DISCARD_VALUE and no custom value: preprocessing is the
+  // last field of these rules in the Zabbix 7.0 export order, so the step ends the rule block (no
+  // second step "- type", no error_handler_params), or a rule field (6 spaces then a letter) follows.
   // Plain text search, no RegExp built from a string (CodeQL "Incomplete string escaping").
   const discardStep = '\n      preprocessing:\n      - type: JSONPATH\n        parameters:\n        - ' + listPath +
     '\n        error_handler: DISCARD_VALUE\n';
   const stepEnd = rule.indexOf(discardStep) + discardStep.length;
   const nextLine = rule.slice(stepEnd, stepEnd + 7);
   check(`${ruleName}: missing ${listPath} discarded (DISCARD_VALUE), no CUSTOM_VALUE`,
-    rule.includes(discardStep) && nextLine.startsWith('      ') && nextLine[6] !== ' ' && nextLine[6] !== '-' &&
+    rule.includes(discardStep) && (nextLine === '' || (nextLine.startsWith('      ') && nextLine[6] !== ' ' &&
+      nextLine[6] !== '-')) &&
     !rule.includes('CUSTOM_VALUE') && !rule.includes('error_handler_params'));
 }
 // Count items: a missing count (failed list) is discarded, not stored as 0. Each item block runs

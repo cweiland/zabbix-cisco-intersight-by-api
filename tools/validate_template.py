@@ -28,6 +28,7 @@ export, hence not checked: preprocessing steps (their order is the processing or
 entities with a UUID. Not checked either, export order not verified: value map mappings and LLD
 filter conditions. The self-tests of the comparison run before the check.
 """
+import hashlib
 import os
 import re
 import sys
@@ -231,10 +232,427 @@ def export_order_problems(template_name, export_template):
     return problems
 
 
+# ------------------------------------------------------------------ Zabbix 7.0 export form
+# Reader of the Zabbix 7.0 schema written separately from the one of tools/generate_templates.py
+# on purpose (this check must not validate the generator with its own code). The PHP files of
+# tools/zabbix_schema/ are read as text, never run. Values of CXmlConstantValue are PHP constants
+# defined elsewhere in Zabbix: they are kept as ('value', NAME) and compared by name; the template
+# holds the names of CXmlConstantName given by the "in" maps of the schema. Unknown constructs
+# (closures, callbacks, other classes) are kept as ('unknown', text) and reported as a problem
+# only when a field of the template needs them.
+SCHEMA_DIR = os.path.join(ROOT, 'tools', 'zabbix_schema')
+SCHEMA_FILES_SHA256 = {
+    'C70XmlValidator.php': '897d19955e5e27c15a0561fdbfdd20f3ab20d1f554821160d7b1c62806cde7b7',
+    'CXmlConstantValue.php': '83229a9e43b27bc9ab2ae2ef3965f367295a4d599a88bca9e04d0e30046d6f85',
+    'CXmlConstantName.php': '67b5c97ba1ae51adb7a918bcef1b74f0c4783c22e1469df840f30ea2751139ae',
+}
+# Groups: string, number, word ($this included), other symbol. Words before \W, so that "$this"
+# stays one token.
+PHP_TOKENS = re.compile(r"\s+|//[^\n]*|/\*.*?\*/|('(?:\\.|[^\\'])*')|(\d+)|(\$?[A-Za-z_]\w*)|(=>|::|->|!=|==|\W)",
+                        re.S)
+
+
+def schema_file_problems(file_contents):
+    """SHA-256 of the copied Zabbix files (file name -> bytes) against tools/zabbix_schema/SOURCE.md."""
+    problems = []
+    for name, expected in sorted(SCHEMA_FILES_SHA256.items()):
+        if name not in file_contents:
+            problems.append('tools/zabbix_schema/%s: missing' % name)
+        elif hashlib.sha256(file_contents[name]).hexdigest() != expected:
+            problems.append('tools/zabbix_schema/%s: SHA-256 differs from the copied Zabbix file' % name)
+    return problems
+
+
+def _php_token_list(text):
+    tokens = []
+    for match in PHP_TOKENS.finditer(text):
+        string, number, word, symbol = match.groups()
+        if string is not None:
+            tokens.append(('str', string[1:-1].replace("\\'", "'").replace('\\\\', '\\')))
+        elif number is not None:
+            tokens.append(('int', int(number)))
+        elif symbol is not None:
+            tokens.append(('sym', symbol))
+        elif word is not None:
+            tokens.append(('word', word))
+    return tokens
+
+
+def _is_unknown(value):
+    return isinstance(value, tuple) and value[0] == 'unknown'
+
+
+class ZabbixSchema:
+    """getSchema() of C70XmlValidator.php as Python values (dict per PHP array, set of XML_* flags)."""
+
+    def __init__(self, directory=SCHEMA_DIR):
+        def text(name):
+            with open(os.path.join(directory, name), encoding='utf-8') as handle:
+                return handle.read()
+        self.constant_names = {}
+        for line in text('CXmlConstantName.php').splitlines():
+            found = re.match(r"\s*const (\w+) = '([^']*)';", line)   # some lines end with a // comment
+            if found:
+                self.constant_names[found.group(1)] = found.group(2)
+        validator = text('C70XmlValidator.php')
+        self.property_sources = {}
+        for found in re.finditer(r'\n\tprivate \$(\w+) = (.*?);\n', validator, re.S):
+            self.property_sources[found.group(1)] = found.group(2)
+        self.property_values = {}
+        method = validator.split('public function getSchema() {', 1)[1].split('\n\t}\n', 1)[0]
+        tokens = _php_token_list(method.split('return', 1)[1])
+        self.rules, _ = self._value(tokens, 0)
+
+    def _property(self, name):
+        if name not in self.property_values:
+            self.property_values[name] = self._value(_php_token_list(self.property_sources[name]), 0)[0]
+        return self.property_values[name]
+
+    def _value(self, tokens, index):
+        """One expression from tokens[index]: returns (value, index after it)."""
+        value, index = self._operand(tokens, index)
+        while index < len(tokens) and tokens[index] in (('sym', '|'), ('sym', '+')):
+            right, index_after = self._operand(tokens, index + 1)
+            if tokens[index][1] == '|' and isinstance(value, set) and isinstance(right, set):
+                value = value | right
+            elif tokens[index][1] == '+' and isinstance(value, dict) and isinstance(right, dict):
+                union = dict(value)            # PHP "+": left keys kept, right keys added after
+                for key in right:
+                    if key not in union:
+                        union[key] = right[key]
+                value = union
+            else:
+                value = ('unknown', tokens[index][1])
+            index = index_after
+        return value, index
+
+    def _operand(self, tokens, index):
+        kind, text = tokens[index]
+        following = tokens[index + 1] if index + 1 < len(tokens) else (None, None)
+        if (kind, text) == ('sym', '['):
+            return self._array(tokens, index + 1)
+        if kind in ('str', 'int'):
+            return text, index + 1
+        if kind == 'word' and text in ('static', 'fn'):
+            depth = 0                          # closure: skipped up to the end of the value
+            while not (depth == 0 and tokens[index] in (('sym', ','), ('sym', ']'))):
+                depth += tokens[index] in (('sym', '('), ('sym', '['))
+                depth -= tokens[index] in (('sym', ')'), ('sym', ']'))
+                index += 1
+            return ('unknown', 'closure'), index
+        if kind == 'word' and text == '$this' and following == ('sym', '->'):
+            value, index = self._property(tokens[index + 2][1]), index + 3
+            while index < len(tokens) and tokens[index] == ('sym', '['):
+                key, index = self._value(tokens, index + 1)
+                value = value.get(key, ('unknown', 'index')) if isinstance(value, dict) else ('unknown', 'index')
+                index += 1                     # closing ']'
+            return value, index
+        if kind == 'word' and following == ('sym', '::'):
+            constant = tokens[index + 2][1]
+            if text == 'CXmlConstantValue':
+                return ('value', constant), index + 3
+            if text == 'CXmlConstantName':
+                return self.constant_names[constant], index + 3
+            return ('unknown', text + '::' + constant), index + 3
+        if kind == 'word' and following == ('sym', '('):
+            arguments, index = [], index + 2
+            while tokens[index] != ('sym', ')'):
+                argument, index = self._value(tokens, index)
+                arguments.append(argument)
+                if tokens[index] == ('sym', ','):
+                    index += 1
+            index += 1
+            if all(isinstance(argument, dict) for argument in arguments):
+                if text == 'array_flip' and len(arguments) == 1:
+                    return {element: key for key, element in arguments[0].items()}, index
+                if text == 'array_diff_key' and len(arguments) == 2:
+                    return {key: element for key, element in arguments[0].items() if key not in arguments[1]}, index
+            return ('unknown', text + '()'), index
+        if kind == 'word' and text in ('true', 'false'):
+            return text == 'true', index + 1
+        if kind == 'word' and text.startswith('XML_'):
+            return {text}, index + 1
+        return ('unknown', text), index + 1
+
+    def _array(self, tokens, index, list_if_no_key=False):
+        """PHP array literal -> dict (key -> element); a list if list_if_no_key and no key is written."""
+        result, position, keyed = {}, 0, False
+        while tokens[index] != ('sym', ']'):
+            first, index = self._value(tokens, index)
+            if tokens[index] == ('sym', '=>'):
+                keyed = True
+                if first == 'export_default' and tokens[index + 1] == ('sym', '['):
+                    # Written as is by the export: [''] is the YAML list of one empty string
+                    # (C70XmlValidator.php, "else" branch of the "parameters" rule of a step).
+                    key, (element, index) = first, self._array(tokens, index + 2, list_if_no_key=True)
+                    if tokens[index] in (('sym', '|'), ('sym', '+')):
+                        raise ValueError('Zabbix schema: export_default array combined with ' + tokens[index][1])
+                else:
+                    key, (element, index) = first, self._value(tokens, index + 1)
+            else:
+                key, element = position, first
+            if isinstance(key, int):
+                position = max(position, key + 1)
+            result[key] = element
+            if tokens[index] == ('sym', ','):
+                index += 1
+        return (list(result.values()) if list_if_no_key and not keyed else result), index + 1
+
+
+def _flags(rule):
+    return set() if rule.get('type') == 0 else set(rule['type'])
+
+
+def _php_equal_strings(first, second):
+    """PHP 8 loose comparison of two strings (numeric strings are compared as numbers)."""
+    number = r'\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*'
+    if re.fullmatch(number, first) and re.fullmatch(number, second):
+        return float(first) == float(second)
+    return first == second
+
+
+# Item key of a trigger function argument /host/key: name, then an optional [...] with quoted
+# parameters and one level of nested arrays (Zabbix 7.0 manual, "Item key format").
+TRIGGER_FUNCTION_ITEM = re.compile(
+    r'\(\s*/([^/]*)/([^,)\[\s]+(?:\[(?:"(?:\\.|[^"\\])*"|\[[^\]]*\]|[^\]\["])*\])?)')
+
+
+def trigger_item_keys(trigger):
+    """(host, key) of every function of the expression and recovery expression of a trigger."""
+    return TRIGGER_FUNCTION_ITEM.findall(trigger['expression'] + ' ' + trigger.get('recovery_expression', ''))
+
+
+class ExportFormCheck:
+    """Problems of one template against the form of the Zabbix 7.0 export (see the module docstring)."""
+
+    def __init__(self, schema):
+        self.template_rules = schema.rules['rules']['templates']['rules']['template']['rules']
+        self.problems = []
+
+    def problem(self, where, message):
+        self.problems.append('%s: %s' % (where, message))
+
+    def resolve(self, rule, element, sibling_rules, where, depth=0):
+        """The rule that build() applies: first matching "if" of each XML_MULTIPLE level, or "else"."""
+        while 'XML_MULTIPLE' in _flags(rule):
+            chosen = None
+            for candidate in rule['rules'].values():
+                if candidate.get('else'):
+                    chosen = candidate
+                    break
+                condition = candidate['if']
+                if not isinstance(condition, dict) or not isinstance(condition.get('in'), dict):
+                    raise ValueError('%s: XML_MULTIPLE condition not evaluated by this check (%s)'
+                                     % (where, condition[1] if _is_unknown(condition) else 'in'))
+                if self.stored_value(element, condition['tag'], sibling_rules, where, depth + 1) in condition['in']:
+                    chosen = candidate
+                    break
+            if chosen is None:
+                raise ValueError('%s: no XML_MULTIPLE rule matches' % where)
+            inherited = {'default': rule['default']} if 'default' in rule and 'default' not in chosen else {}
+            rule = dict(chosen, type=_flags(chosen) | (_flags(rule) & {'XML_REQUIRED'}), **inherited)
+        if 'ex_rules' in rule or 'ex_default' in rule:
+            raise ValueError('%s: rule with ex_rules or ex_default, not evaluated by this check' % where)
+        return rule
+
+    def stored_value(self, element, field, sibling_rules, where, depth):
+        """Value stored by Zabbix for a field: CXmlConstantValue of its name, or its default when absent."""
+        if depth > 10:
+            raise ValueError('%s: XML_MULTIPLE conditions nested too deep' % where)
+        rule = self.resolve(sibling_rules[field], element, sibling_rules, '%s.%s' % (where, field), depth)
+        if field not in element:
+            if 'default' not in rule:
+                raise ValueError('%s: field %s absent, without default' % (where, field))
+            return rule['default']
+        allowed = rule.get('in')
+        if allowed is None:
+            return element[field]
+        if not isinstance(allowed, dict):
+            raise ValueError('%s: values of field %s not evaluated by this check' % (where, field))
+        matches = [value for value, name in allowed.items() if name == element[field]]
+        if len(matches) != 1:
+            raise ValueError('%s: %r is not a value of field %s in the schema' % (where, element[field], field))
+        return matches[0]
+
+    def is_default(self, element, field, rule, sibling_rules, where):
+        default = rule.get('default')
+        if 'in' in rule:
+            if not isinstance(rule['in'], dict) or default is None or default not in rule['in']:
+                raise ValueError('%s: default of field %s not evaluated by this check' % (where, field))
+            return self.stored_value(element, field, sibling_rules, where, 0) == default
+        if default is None:
+            return element[field] == ''        # PHP: null == '' is true
+        if not isinstance(default, (str, int)):
+            raise ValueError('%s: default of field %s not evaluated by this check' % (where, field))
+        return _php_equal_strings(str(default), element[field])
+
+    def check_object(self, element, rules, where):
+        if not isinstance(element, dict):
+            self.problem(where, 'object expected')
+            return
+        unknown = [field for field in element if field not in rules]
+        if unknown:
+            self.problem(where, 'fields not in the Zabbix 7.0 schema: ' + ', '.join(unknown))
+        expected_order = [field for field in rules if field in element]
+        if [field for field in element if field in rules] != expected_order:
+            self.problem(where, 'fields not in the order of the schema (expected %s)' % ', '.join(expected_order))
+        for field, field_rule in rules.items():
+            field_where = '%s.%s' % (where, field)
+            try:
+                rule = self.resolve(field_rule, element, rules, field_where)
+                flags = _flags(rule)
+                if 'XML_IGNORE_TAG' in flags:
+                    if 'export_default' in rule and element.get(field) != rule['export_default']:
+                        self.problem(field_where, 'must be written as the export writes it: %r'
+                                     % (rule['export_default'],))
+                    elif 'export_always' in rule and field not in element:
+                        self.problem(field_where, 'always written by the export, missing')
+                    elif 'export_default' not in rule and 'export_always' not in rule and field in element:
+                        self.problem(field_where, 'ignored by the Zabbix 7.0 import and never exported')
+                    continue
+                if field not in element:
+                    if 'XML_REQUIRED' in flags:
+                        self.problem(field_where, 'required field missing')
+                    continue
+                self.check_value(element, field, rule, rules, field_where)
+            except ValueError as error:            # its message starts with the location
+                self.problems.append(str(error))
+
+    def check_value(self, element, field, rule, sibling_rules, where):
+        value, flags = element[field], _flags(rule)
+        required = 'XML_REQUIRED' in flags
+        if 'XML_ARRAY' in flags or 'XML_INDEXED_ARRAY' in flags:
+            if not value and not required:
+                self.problem(where, 'empty, not written by the export')
+            if 'XML_ARRAY' in flags:
+                self.check_object(value, rule['rules'], where)
+                return
+            if not isinstance(value, list):
+                self.problem(where, 'list expected')
+                return
+            element_rule = rule['rules'][rule['prefix']]
+            for index, entry in enumerate(value):
+                if 'XML_ARRAY' in _flags(element_rule):
+                    self.check_object(entry, element_rule['rules'], '%s[%d]' % (where, index))
+                elif not isinstance(entry, str):
+                    self.problem('%s[%d]' % (where, index), 'string expected')
+            return
+        if 'XML_STRING' not in flags:
+            raise ValueError('%s: rule type not handled by this check' % where)
+        if not isinstance(value, str):
+            self.problem(where, 'string expected')
+            return
+        if 'in' in rule and (not isinstance(rule['in'], dict) or value not in rule['in'].values()):
+            self.problem(where, '%r is not a value allowed by the schema' % value)
+            return
+        if not required and 'export_always' not in rule and self.is_default(element, field, rule, sibling_rules, where):
+            self.problem(where, 'equal to its default %r: not written by the export' % value)
+
+    def check_template(self, template):
+        name = template.get('template', '?')
+        self.check_object(template, self.template_rules, 'template ' + name)
+        # formatDiscoveryRules(): a trigger prototype on one item is exported under that item prototype.
+        for rule in template.get('discovery_rules', []):
+            for trigger in rule.get('trigger_prototypes', []):
+                if len({key for _, key in trigger_item_keys(trigger)}) == 1:
+                    self.problem('template %s, discovery rule %s' % (name, rule.get('key')),
+                                 'trigger prototype %r is on one item: the export writes it under that '
+                                 'item prototype' % trigger.get('name'))
+        return self.problems
+
+
+def export_form_problems(schema, template):
+    return ExportFormCheck(schema).check_template(template)
+
+
+def export_form_self_test_problems(schema):
+    """Each check of the export form must accept a correct template and reject one broken case."""
+    def template(**changes):
+        prototype = {'uuid': 'p', 'name': 'P', 'type': 'DEPENDENT', 'key': 'p[{#X}]', 'delay': '0',
+                     'master_item': {'key': 'm'},
+                     'trigger_prototypes': [{'uuid': 't', 'expression': 'last(/T/p[{#X}])>0', 'name': 'T'}]}
+        item = {'uuid': 'm', 'name': 'M', 'type': 'TRAP', 'key': 'm', 'delay': '0'}
+        rule = {'uuid': 'r', 'name': 'R', 'type': 'DEPENDENT', 'key': 'r', 'delay': '0',
+                'item_prototypes': [prototype], 'master_item': {'key': 'm'}}
+        for change in changes.values():
+            change(item, prototype, rule)
+        return {'uuid': 'u', 'template': 'T', 'name': 'T', 'groups': [{'name': 'G'}],
+                'items': [item], 'discovery_rules': [rule]}
+
+    def move_trigger_to_rule(item, prototype, rule):
+        rule['trigger_prototypes'] = prototype.pop('trigger_prototypes')
+
+    def add_default_value_type(item, prototype, rule):
+        fields = list(item.items())
+        item.clear()
+        item.update(fields[:5] + [('value_type', 'UNSIGNED')] + fields[5:])
+
+    def remove_delay(item, prototype, rule):
+        del item['delay']
+
+    def name_before_uuid(item, prototype, rule):
+        uuid = item.pop('uuid')
+        item['uuid'] = uuid
+
+    def zabbix_active_item(item, prototype, rule):
+        item['type'], item['delay'] = 'ZABBIX_ACTIVE', '5m'   # delay rule of this type is a PHP closure
+
+    # DISCARD_UNCHANGED is not in PREPROCESSING_STEP_TYPE_PARAMS: its "parameters" rule is the "else"
+    # branch, XML_IGNORE_TAG with export_default [''] (a list of one empty string, as exported).
+    def discard_unchanged_step(parameters):
+        def change(item, prototype, rule):
+            step = {'type': 'DISCARD_UNCHANGED'}
+            if parameters is not None:
+                step['parameters'] = parameters
+            item['preprocessing'] = [step]
+        return change
+
+    cases = [
+        ('correct template', template(), None),
+        ("step without parameters rule, parameters ['']", template(c=discard_unchanged_step([''])), None),
+        ("step without parameters rule, parameters {0: ''}", template(c=discard_unchanged_step({0: ''})),
+         'must be written as the export writes it'),
+        ('step without parameters rule, parameters missing', template(c=discard_unchanged_step(None)),
+         'must be written as the export writes it'),
+        ('single-item trigger prototype under its rule', template(c=move_trigger_to_rule), 'is on one item'),
+        ('field equal to its default', template(c=add_default_value_type), 'equal to its default'),
+        ('export_default field missing', template(c=remove_delay), 'must be written as the export writes it'),
+        ('fields out of schema order', template(c=name_before_uuid), 'not in the order of the schema'),
+        ('rule not evaluated (closure)', template(c=zabbix_active_item), 'not evaluated by this check'),
+    ]
+    problems = []
+    for label, case, expected in cases:
+        found = export_form_problems(schema, case)
+        if expected is None and found:
+            problems.append('self-test %s: unexpected problems %s' % (label, found))
+        if expected is not None and not any(expected in problem for problem in found):
+            problems.append('self-test %s: not detected' % label)
+    changed = {name: b'' for name in SCHEMA_FILES_SHA256}
+    if len(schema_file_problems(changed)) != len(SCHEMA_FILES_SHA256):
+        problems.append('self-test changed schema files: not detected')
+    return problems
+
+
 def main():
     self_test_problems = natural_order_self_test_problems()
     if self_test_problems:
         print('Natural order comparison problems:\n  ' + '\n  '.join(self_test_problems))
+        sys.exit(1)
+
+    schema_contents = {}
+    for name in SCHEMA_FILES_SHA256:
+        path = os.path.join(SCHEMA_DIR, name)
+        if os.path.exists(path):
+            with open(path, 'rb') as handle:
+                schema_contents[name] = handle.read()
+    schema_problems = schema_file_problems(schema_contents)
+    if schema_problems:
+        print('Zabbix schema problems:\n  ' + '\n  '.join(schema_problems))
+        sys.exit(1)
+    schema = ZabbixSchema()
+    self_test_problems = export_form_self_test_problems(schema)
+    if self_test_problems:
+        print('Export form check problems:\n  ' + '\n  '.join(self_test_problems))
         sys.exit(1)
 
     export = yaml.safe_load(open(TEMPLATE, encoding='utf-8'))['zabbix_export']
@@ -258,18 +676,23 @@ def main():
         keys = [item['key'] for item in template['items']]
         problems += ['%s: duplicate item key %s' % (name, k) for k in set(keys) if keys.count(k) > 1]
 
-        own_items = '/' + re.escape(name) + '/'
         for item in template['items']:
             for trigger in item.get('triggers', []):
-                for key in re.findall(own_items + r'([^,)]+)', trigger['expression']):
-                    if key != item['key']:
+                for host, key in trigger_item_keys(trigger):
+                    if host != name or key != item['key']:
                         problems.append('%s: trigger %r references %s' % (name, trigger['name'], key))
         for rule in template.get('discovery_rules', []):
             prototype_keys = {p['key'] for p in rule.get('item_prototypes', [])}
             for trigger in rule.get('trigger_prototypes', []):
-                for key in re.findall(own_items + r'([^,)]+)', trigger['expression']):
-                    if key not in prototype_keys:
+                for host, key in trigger_item_keys(trigger):
+                    if host != name or key not in prototype_keys:
                         problems.append('%s: trigger prototype %r references %s' % (name, trigger['name'], key))
+            # Trigger prototypes written under their item prototype: on that item only.
+            for prototype in rule.get('item_prototypes', []):
+                for trigger in prototype.get('trigger_prototypes', []):
+                    for host, key in trigger_item_keys(trigger):
+                        if host != name or key != prototype['key']:
+                            problems.append('%s: trigger prototype %r references %s' % (name, trigger['name'], key))
 
         # Zabbix rejects longer scripts at import: 'Invalid parameter "/N/params": value is too long'.
         for item in template['items']:
@@ -286,12 +709,13 @@ def main():
                      for i in all_items if 'valuemap' in i and i['valuemap']['name'] not in valuemaps]
 
         problems += export_order_problems(name, template)
+        problems += export_form_problems(schema, template)
 
     if problems:
         print('Template problems:\n  ' + '\n  '.join(problems))
         sys.exit(1)
     print('OK: %d templates, %d UUIDs, macros / keys / triggers / value maps consistent, lists in the '
-          'Zabbix export order.'
+          'Zabbix export order, entities in the Zabbix 7.0 export form, schema files unchanged.'
           % (len(export['templates']), len(uuids)))
 
 
