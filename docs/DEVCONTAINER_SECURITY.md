@@ -6,7 +6,7 @@ The devcontainer of this repository (`.devcontainer/`) isolates Claude Code and 
 
 **Part of the protection cannot be set from the repository: it depends on your machine.** VS Code (Dev Containers extension) indeed opens a channel between the container and your machine. This guide explains how to neutralize it, then how to check that it is done.
 
-During design, the steps were checked on **Windows 11 with Docker Desktop, VS Code and Git for Windows**, with the Dev Containers extension 0.475.0. On macOS or Linux, the principle is the same, but the commands of section 1 are different and were not checked.
+During design, the steps were checked on **Windows 11 with Docker Desktop, VS Code and Git for Windows**, with VS Code 1.149.0 and the Dev Containers extension 0.475.0. On macOS or Linux, the principle is the same, but the commands of section 1 are different and were not checked.
 
 ## Why this is necessary
 
@@ -114,6 +114,18 @@ Your GitHub token may already have been reachable from a container before these 
 - OAuth token of Git Credential Manager: GitHub > Settings > Applications > Authorized OAuth Apps > Git Credential Manager > Revoke;
 - personal access token (PAT): GitHub > Settings > Developer settings.
 
+### 1.7 VS Code Agent Host
+
+With VS Code 1.149.0, for a Dev Container, the editor window starts a VS Code "Agent Host" that can forward to the container the Git configuration, the Git credentials and the SSH and GPG agents of a client that offers them ([source code of VS Code 1.149.0](https://github.com/microsoft/vscode/blob/1.149.0/src/vs/platform/agentHost/node/agentHostClientForwarding.ts)). Its SSH agent socket is created as `/tmp/vscode-ah-fwd-<random>/ssh-agent.sock`. The variable `SSH_AUTH_SOCK` that points to it is set only for the processes that the Agent Host starts: the `ssh-add -l` check of the terminal (section 2) does not see this socket. When no client offers an agent, the socket answers like an agent without keys.
+
+In the code of VS Code 1.149.0, the Agents window offers your credentials to Dev Container sessions when the setting `chat.agentHost.devContainer.credentialForwarding.enabled` is `true` (experimental setting, `true` by default, `application` scope) ([source code](https://github.com/microsoft/vscode/blob/1.149.0/src/vs/sessions/contrib/providers/remoteAgentHost/electron-browser/devContainerAgentHostConnector.contribution.ts)). In your **user** settings (F1 > "Preferences: Open User Settings (JSON)"):
+
+```json
+"chat.agentHost.devContainer.credentialForwarding.enabled": false
+```
+
+This setting does not remove the socket (observed during design: with the value `false`, the socket is still there and answers without keys). Section 2 shows how to check what it answers.
+
 ## 2. Check, in the container
 
 After "Rebuild Container", in the terminal of the container:
@@ -140,6 +152,21 @@ touch .devcontainer/x .git/x .vscode/x   # expected: "Read-only file system" 3 t
 echo $CLAUDE_CONFIG_DIR                  # expected: /home/vscode/.claude
 ssh-add -l; echo "exit=$?"               # expected: exit=2 (no SSH agent forwarded)
 ```
+
+The check above only covers the agent named by `SSH_AUTH_SOCK` in the terminal. An SSH agent is reached through a Unix socket ([ssh-add manual](https://man.openbsd.org/ssh-add)). List the Unix sockets whose name contains "ssh" or "agent":
+
+```bash
+find / \( -path /proc -o -path /sys \) -prune -o -type s \( -iname '*ssh*' -o -iname '*agent*' \) -print 2>/dev/null
+```
+
+Sockets known with VS Code 1.149.0 and the Dev Containers extension 0.475.0:
+
+| Socket | Opened by | Expected |
+|---|---|---|
+| `/tmp/vscode-ah-fwd-<random>/ssh-agent.sock` | the VS Code Agent Host (section 1.7) | `SSH_AUTH_SOCK=<path> ssh-add -l` prints "The agent has no identities." |
+| `/home/vscode/.gnupg/S.gpg-agent` | the Dev Containers extension, which shares your GPG keys with the container ([VS Code documentation, "Sharing GPG Keys"](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)) | not an SSH agent: `SSH_AUTH_SOCK=<path> ssh-add -l` lists no key (observed during design: "error fetching identities") |
+
+Any other socket, or a key listed by `ssh-add -l` on one of these sockets, means that an agent of your machine may be reachable from the container: close the container, then look for the program that provides the agent (sections 1.3 and 1.7). This search only finds sockets whose name contains "ssh" or "agent". For `/home/vscode/.gnupg/S.gpg-agent`, this check only shows that the socket is not an SSH agent: it does not check whether the GPG keys of your machine can be used from the container through this relay, which was not verified during design.
 
 In the log of the container, you must see, in this order: "Firewall ready", then "Firewall ready for this container start", then the tests.
 
