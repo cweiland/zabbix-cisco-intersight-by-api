@@ -166,7 +166,7 @@ Sockets known with VS Code 1.149.0 and the Dev Containers extension 0.475.0:
 | `/tmp/vscode-ah-fwd-<random>/ssh-agent.sock` | the VS Code Agent Host (section 1.7) | `SSH_AUTH_SOCK=<path> ssh-add -l` prints "The agent has no identities." |
 | `/home/vscode/.gnupg/S.gpg-agent` | the Dev Containers extension, which shares your GPG keys with the container ([VS Code documentation, "Sharing GPG Keys"](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)) | not an SSH agent: `SSH_AUTH_SOCK=<path> ssh-add -l` lists no key (observed during design: "error fetching identities") |
 
-Any other socket, or a key listed by `ssh-add -l` on one of these sockets, means that an agent of your machine may be reachable from the container: close the container, then look for the program that provides the agent (sections 1.3 and 1.7). This search only finds sockets whose name contains "ssh" or "agent".
+Any other socket, or a key listed by `ssh-add -l` on one of these sockets, means that an agent of your machine may be reachable from the container: close the container, then look for the program that provides the agent (sections 1.3 and 1.7). This search only finds sockets whose name contains "ssh" or "agent". For `/home/vscode/.gnupg/S.gpg-agent`, this check only shows that the socket is not an SSH agent: it does not check whether the GPG keys of your machine can be used from the container through this relay, which was not verified during design.
 
 In the log of the container, you must see, in this order: "Firewall ready", then "Firewall ready for this container start", then the tests.
 
