@@ -75,6 +75,15 @@ Set-Service -Name ssh-agent -Status Stopped
 Get-Service ssh-agent | Select-Object Name, Status, StartType   # attendu : Stopped, Disabled
 ```
 
+6. Vérifiez qu'aucun agent SSH ne répond, quel que soit le programme qui le fournit. Arrêter le service Windows ne suffit pas : d'autres programmes peuvent jouer le rôle de l'agent OpenSSH de Windows, par exemple gpg-agent quand son option `enable-win32-openssh-support` est activée ([manuel GnuPG, « Agent Options »](https://www.gnupg.org/documentation/manuals/gnupg/Agent-Options.html)). Dans une fenêtre PowerShell (sans droits d'administrateur) :
+
+```powershell
+ssh-add -l
+$LASTEXITCODE   # attendu : 2
+```
+
+`ssh-add` renvoie 2 quand il ne peut joindre aucun agent ([manuel de ssh-add](https://man.openbsd.org/ssh-add)). Toute autre valeur signifie qu'un agent a répondu, ou que la vérification a échoué : dans les deux cas, n'ouvrez pas le conteneur. Trouvez et arrêtez le programme qui fournit l'agent, puis refaites la vérification.
+
 **Pas d'agent SSH pendant que le conteneur tourne** : Dev Containers transmet automatiquement un agent SSH en marche au conteneur ([documentation VS Code](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)). Sans agent, votre phrase de passe vous sera demandée à chaque push, et la clé reste sur votre machine.
 
 ### 1.4 GitHub CLI (`gh`), si vous l'utilisez
@@ -129,6 +138,7 @@ Autres vérifications utiles :
 ```bash
 touch .devcontainer/x .git/x .vscode/x   # attendu : "Read-only file system" 3 fois
 echo $CLAUDE_CONFIG_DIR                  # attendu : /home/vscode/.claude
+ssh-add -l; echo "exit=$?"               # attendu : exit=2 (aucun agent SSH transmis)
 ```
 
 Dans le journal du conteneur, vous devez voir, dans cet ordre : « Firewall ready », puis « Firewall ready for this container start », puis les tests.
